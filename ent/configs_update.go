@@ -29,6 +29,26 @@ func (_u *ConfigsUpdate) Where(ps ...predicate.Configs) *ConfigsUpdate {
 	return _u
 }
 
+// SetDeviceID sets the "device_id" field.
+func (_u *ConfigsUpdate) SetDeviceID(v int) *ConfigsUpdate {
+	_u.mutation.SetDeviceID(v)
+	return _u
+}
+
+// SetNillableDeviceID sets the "device_id" field if the given value is not nil.
+func (_u *ConfigsUpdate) SetNillableDeviceID(v *int) *ConfigsUpdate {
+	if v != nil {
+		_u.SetDeviceID(*v)
+	}
+	return _u
+}
+
+// ClearDeviceID clears the value of the "device_id" field.
+func (_u *ConfigsUpdate) ClearDeviceID() *ConfigsUpdate {
+	_u.mutation.ClearDeviceID()
+	return _u
+}
+
 // SetSubscriptionID sets the "subscription_id" field.
 func (_u *ConfigsUpdate) SetSubscriptionID(v int) *ConfigsUpdate {
 	_u.mutation.SetSubscriptionID(v)
@@ -49,16 +69,16 @@ func (_u *ConfigsUpdate) ClearSubscriptionID() *ConfigsUpdate {
 	return _u
 }
 
-// SetDeviceID sets the "device_id" field.
-func (_u *ConfigsUpdate) SetDeviceID(v int) *ConfigsUpdate {
-	_u.mutation.SetDeviceID(v)
+// SetName sets the "name" field.
+func (_u *ConfigsUpdate) SetName(v string) *ConfigsUpdate {
+	_u.mutation.SetName(v)
 	return _u
 }
 
-// SetNillableDeviceID sets the "device_id" field if the given value is not nil.
-func (_u *ConfigsUpdate) SetNillableDeviceID(v *int) *ConfigsUpdate {
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *ConfigsUpdate) SetNillableName(v *string) *ConfigsUpdate {
 	if v != nil {
-		_u.SetDeviceID(*v)
+		_u.SetName(*v)
 	}
 	return _u
 }
@@ -73,34 +93,6 @@ func (_u *ConfigsUpdate) SetLocation(v string) *ConfigsUpdate {
 func (_u *ConfigsUpdate) SetNillableLocation(v *string) *ConfigsUpdate {
 	if v != nil {
 		_u.SetLocation(*v)
-	}
-	return _u
-}
-
-// SetValue sets the "value" field.
-func (_u *ConfigsUpdate) SetValue(v string) *ConfigsUpdate {
-	_u.mutation.SetValue(v)
-	return _u
-}
-
-// SetNillableValue sets the "value" field if the given value is not nil.
-func (_u *ConfigsUpdate) SetNillableValue(v *string) *ConfigsUpdate {
-	if v != nil {
-		_u.SetValue(*v)
-	}
-	return _u
-}
-
-// SetName sets the "name" field.
-func (_u *ConfigsUpdate) SetName(v string) *ConfigsUpdate {
-	_u.mutation.SetName(v)
-	return _u
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *ConfigsUpdate) SetNillableName(v *string) *ConfigsUpdate {
-	if v != nil {
-		_u.SetName(*v)
 	}
 	return _u
 }
@@ -133,9 +125,18 @@ func (_u *ConfigsUpdate) SetNillableRouteAddress(v *string) *ConfigsUpdate {
 	return _u
 }
 
-// SetSubscription sets the "subscription" edge to the Subscriptions entity.
-func (_u *ConfigsUpdate) SetSubscription(v *Subscriptions) *ConfigsUpdate {
-	return _u.SetSubscriptionID(v.ID)
+// SetValue sets the "value" field.
+func (_u *ConfigsUpdate) SetValue(v string) *ConfigsUpdate {
+	_u.mutation.SetValue(v)
+	return _u
+}
+
+// SetNillableValue sets the "value" field if the given value is not nil.
+func (_u *ConfigsUpdate) SetNillableValue(v *string) *ConfigsUpdate {
+	if v != nil {
+		_u.SetValue(*v)
+	}
+	return _u
 }
 
 // SetDevice sets the "device" edge to the Devices entity.
@@ -143,20 +144,25 @@ func (_u *ConfigsUpdate) SetDevice(v *Devices) *ConfigsUpdate {
 	return _u.SetDeviceID(v.ID)
 }
 
+// SetSubscription sets the "subscription" edge to the Subscriptions entity.
+func (_u *ConfigsUpdate) SetSubscription(v *Subscriptions) *ConfigsUpdate {
+	return _u.SetSubscriptionID(v.ID)
+}
+
 // Mutation returns the ConfigsMutation object of the builder.
 func (_u *ConfigsUpdate) Mutation() *ConfigsMutation {
 	return _u.mutation
 }
 
-// ClearSubscription clears the "subscription" edge to the Subscriptions entity.
-func (_u *ConfigsUpdate) ClearSubscription() *ConfigsUpdate {
-	_u.mutation.ClearSubscription()
-	return _u
-}
-
 // ClearDevice clears the "device" edge to the Devices entity.
 func (_u *ConfigsUpdate) ClearDevice() *ConfigsUpdate {
 	_u.mutation.ClearDevice()
+	return _u
+}
+
+// ClearSubscription clears the "subscription" edge to the Subscriptions entity.
+func (_u *ConfigsUpdate) ClearSubscription() *ConfigsUpdate {
+	_u.mutation.ClearSubscription()
 	return _u
 }
 
@@ -187,18 +193,7 @@ func (_u *ConfigsUpdate) ExecX(ctx context.Context) {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *ConfigsUpdate) check() error {
-	if _u.mutation.DeviceCleared() && len(_u.mutation.DeviceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Configs.device"`)
-	}
-	return nil
-}
-
 func (_u *ConfigsUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(configs.Table, configs.Columns, sqlgraph.NewFieldSpec(configs.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -207,14 +202,11 @@ func (_u *ConfigsUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.Location(); ok {
-		_spec.SetField(configs.FieldLocation, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Value(); ok {
-		_spec.SetField(configs.FieldValue, field.TypeString, value)
-	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(configs.FieldName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Location(); ok {
+		_spec.SetField(configs.FieldLocation, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.RouteType(); ok {
 		_spec.SetField(configs.FieldRouteType, field.TypeString, value)
@@ -222,34 +214,8 @@ func (_u *ConfigsUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.RouteAddress(); ok {
 		_spec.SetField(configs.FieldRouteAddress, field.TypeString, value)
 	}
-	if _u.mutation.SubscriptionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   configs.SubscriptionTable,
-			Columns: []string{configs.SubscriptionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.SubscriptionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   configs.SubscriptionTable,
-			Columns: []string{configs.SubscriptionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	if value, ok := _u.mutation.Value(); ok {
+		_spec.SetField(configs.FieldValue, field.TypeString, value)
 	}
 	if _u.mutation.DeviceCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -280,6 +246,35 @@ func (_u *ConfigsUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.SubscriptionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   configs.SubscriptionTable,
+			Columns: []string{configs.SubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SubscriptionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   configs.SubscriptionTable,
+			Columns: []string{configs.SubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{configs.Label}
@@ -298,6 +293,26 @@ type ConfigsUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *ConfigsMutation
+}
+
+// SetDeviceID sets the "device_id" field.
+func (_u *ConfigsUpdateOne) SetDeviceID(v int) *ConfigsUpdateOne {
+	_u.mutation.SetDeviceID(v)
+	return _u
+}
+
+// SetNillableDeviceID sets the "device_id" field if the given value is not nil.
+func (_u *ConfigsUpdateOne) SetNillableDeviceID(v *int) *ConfigsUpdateOne {
+	if v != nil {
+		_u.SetDeviceID(*v)
+	}
+	return _u
+}
+
+// ClearDeviceID clears the value of the "device_id" field.
+func (_u *ConfigsUpdateOne) ClearDeviceID() *ConfigsUpdateOne {
+	_u.mutation.ClearDeviceID()
+	return _u
 }
 
 // SetSubscriptionID sets the "subscription_id" field.
@@ -320,16 +335,16 @@ func (_u *ConfigsUpdateOne) ClearSubscriptionID() *ConfigsUpdateOne {
 	return _u
 }
 
-// SetDeviceID sets the "device_id" field.
-func (_u *ConfigsUpdateOne) SetDeviceID(v int) *ConfigsUpdateOne {
-	_u.mutation.SetDeviceID(v)
+// SetName sets the "name" field.
+func (_u *ConfigsUpdateOne) SetName(v string) *ConfigsUpdateOne {
+	_u.mutation.SetName(v)
 	return _u
 }
 
-// SetNillableDeviceID sets the "device_id" field if the given value is not nil.
-func (_u *ConfigsUpdateOne) SetNillableDeviceID(v *int) *ConfigsUpdateOne {
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *ConfigsUpdateOne) SetNillableName(v *string) *ConfigsUpdateOne {
 	if v != nil {
-		_u.SetDeviceID(*v)
+		_u.SetName(*v)
 	}
 	return _u
 }
@@ -344,34 +359,6 @@ func (_u *ConfigsUpdateOne) SetLocation(v string) *ConfigsUpdateOne {
 func (_u *ConfigsUpdateOne) SetNillableLocation(v *string) *ConfigsUpdateOne {
 	if v != nil {
 		_u.SetLocation(*v)
-	}
-	return _u
-}
-
-// SetValue sets the "value" field.
-func (_u *ConfigsUpdateOne) SetValue(v string) *ConfigsUpdateOne {
-	_u.mutation.SetValue(v)
-	return _u
-}
-
-// SetNillableValue sets the "value" field if the given value is not nil.
-func (_u *ConfigsUpdateOne) SetNillableValue(v *string) *ConfigsUpdateOne {
-	if v != nil {
-		_u.SetValue(*v)
-	}
-	return _u
-}
-
-// SetName sets the "name" field.
-func (_u *ConfigsUpdateOne) SetName(v string) *ConfigsUpdateOne {
-	_u.mutation.SetName(v)
-	return _u
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *ConfigsUpdateOne) SetNillableName(v *string) *ConfigsUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
 	}
 	return _u
 }
@@ -404,9 +391,18 @@ func (_u *ConfigsUpdateOne) SetNillableRouteAddress(v *string) *ConfigsUpdateOne
 	return _u
 }
 
-// SetSubscription sets the "subscription" edge to the Subscriptions entity.
-func (_u *ConfigsUpdateOne) SetSubscription(v *Subscriptions) *ConfigsUpdateOne {
-	return _u.SetSubscriptionID(v.ID)
+// SetValue sets the "value" field.
+func (_u *ConfigsUpdateOne) SetValue(v string) *ConfigsUpdateOne {
+	_u.mutation.SetValue(v)
+	return _u
+}
+
+// SetNillableValue sets the "value" field if the given value is not nil.
+func (_u *ConfigsUpdateOne) SetNillableValue(v *string) *ConfigsUpdateOne {
+	if v != nil {
+		_u.SetValue(*v)
+	}
+	return _u
 }
 
 // SetDevice sets the "device" edge to the Devices entity.
@@ -414,20 +410,25 @@ func (_u *ConfigsUpdateOne) SetDevice(v *Devices) *ConfigsUpdateOne {
 	return _u.SetDeviceID(v.ID)
 }
 
+// SetSubscription sets the "subscription" edge to the Subscriptions entity.
+func (_u *ConfigsUpdateOne) SetSubscription(v *Subscriptions) *ConfigsUpdateOne {
+	return _u.SetSubscriptionID(v.ID)
+}
+
 // Mutation returns the ConfigsMutation object of the builder.
 func (_u *ConfigsUpdateOne) Mutation() *ConfigsMutation {
 	return _u.mutation
 }
 
-// ClearSubscription clears the "subscription" edge to the Subscriptions entity.
-func (_u *ConfigsUpdateOne) ClearSubscription() *ConfigsUpdateOne {
-	_u.mutation.ClearSubscription()
-	return _u
-}
-
 // ClearDevice clears the "device" edge to the Devices entity.
 func (_u *ConfigsUpdateOne) ClearDevice() *ConfigsUpdateOne {
 	_u.mutation.ClearDevice()
+	return _u
+}
+
+// ClearSubscription clears the "subscription" edge to the Subscriptions entity.
+func (_u *ConfigsUpdateOne) ClearSubscription() *ConfigsUpdateOne {
+	_u.mutation.ClearSubscription()
 	return _u
 }
 
@@ -471,18 +472,7 @@ func (_u *ConfigsUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *ConfigsUpdateOne) check() error {
-	if _u.mutation.DeviceCleared() && len(_u.mutation.DeviceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Configs.device"`)
-	}
-	return nil
-}
-
 func (_u *ConfigsUpdateOne) sqlSave(ctx context.Context) (_node *Configs, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(configs.Table, configs.Columns, sqlgraph.NewFieldSpec(configs.FieldID, field.TypeInt))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -508,14 +498,11 @@ func (_u *ConfigsUpdateOne) sqlSave(ctx context.Context) (_node *Configs, err er
 			}
 		}
 	}
-	if value, ok := _u.mutation.Location(); ok {
-		_spec.SetField(configs.FieldLocation, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Value(); ok {
-		_spec.SetField(configs.FieldValue, field.TypeString, value)
-	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(configs.FieldName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Location(); ok {
+		_spec.SetField(configs.FieldLocation, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.RouteType(); ok {
 		_spec.SetField(configs.FieldRouteType, field.TypeString, value)
@@ -523,34 +510,8 @@ func (_u *ConfigsUpdateOne) sqlSave(ctx context.Context) (_node *Configs, err er
 	if value, ok := _u.mutation.RouteAddress(); ok {
 		_spec.SetField(configs.FieldRouteAddress, field.TypeString, value)
 	}
-	if _u.mutation.SubscriptionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   configs.SubscriptionTable,
-			Columns: []string{configs.SubscriptionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.SubscriptionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   configs.SubscriptionTable,
-			Columns: []string{configs.SubscriptionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	if value, ok := _u.mutation.Value(); ok {
+		_spec.SetField(configs.FieldValue, field.TypeString, value)
 	}
 	if _u.mutation.DeviceCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -574,6 +535,35 @@ func (_u *ConfigsUpdateOne) sqlSave(ctx context.Context) (_node *Configs, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(devices.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SubscriptionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   configs.SubscriptionTable,
+			Columns: []string{configs.SubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SubscriptionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   configs.SubscriptionTable,
+			Columns: []string{configs.SubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

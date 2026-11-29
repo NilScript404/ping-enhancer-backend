@@ -1,52 +1,535 @@
 definitions:
-  api.ConfigDTO:
+  api.AuthResponseDTO:
     properties:
-      bytes_total:
-        example: 53687091200
-        type: integer
-      bytes_used:
-        example: 1073741824
-        type: integer
+      email:
+        example: hamid@example.com
+        format: email
+        type: string
       id:
         example: 1
         type: integer
+      name:
+        example: hamid
+        type: string
+      session_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJlbWFpbCI6ImhhbWlkQGV4YW1wbGUuY29tIiwiZXhwIjoxNzk2MTI4MDAwfQ.signature
+        type: string
+    type: object
+  api.ConfigDTO:
+    properties:
+      bytes_total:
+        example: 524288000
+        type: integer
+      bytes_used:
+        example: 104857600
+        type: integer
+      id:
+        example: 2
+        type: integer
       location:
-        example: DE
+        example: TR
         type: string
       name:
-        example: Germany 01
+        example: Turkey 01
         type: string
       remaining_days:
-        example: 14
+        example: 30
         type: integer
       route_address:
-        example: DE.DOMAIN.IR
+        example: wiretrk.asan-ps.ir
         type: string
       route_type:
+        enum:
+        - relay
+        - direct
         example: relay
         type: string
       value:
-        example: |-
+        example: |
           [Interface]
-          PrivateKey = ...
+          PrivateKey = +IsWXszXuXFVy+Cbp3c9OQYWwMmb1BlBpZpv6/rWVmc=
+          Address = 10.66.2.155/32
+          DNS = 8.8.8.8
+          MTU = 1300
+
+          [Peer]
+          PublicKey = uznTDJ/dvA05a/Ybx7MRUsaFHCBEddicMBn5kY/wcRg=
+          Endpoint = wiretrk.asan-ps.ir:51821
+          AllowedIPs = 0.0.0.0/0
+          PersistentKeepalive = 11
         type: string
+    type: object
+  api.DeviceRegisterDTO:
+    properties:
+      hwid:
+        example: ANDR-9F4A-882C
+        type: string
+    type: object
+  api.DeviceResponseDTO:
+    properties:
+      bytes_total:
+        example: 524288000
+        type: integer
+      bytes_used:
+        example: 52428800
+        type: integer
+      hwid:
+        example: ANDR-9F4A-882C
+        type: string
+      id:
+        example: 1
+        type: integer
+      is_linked:
+        example: false
+        type: boolean
     type: object
   api.GameDTO:
     properties:
       name:
-        example: Apex Legends
+        example: PUBG Mobile
         type: string
       process_name:
-        example: r5apex.exe
+        example: com.tencent.ig
         type: string
     type: object
+  api.LoginDTO:
+    properties:
+      email:
+        example: hamid@example.com
+        format: email
+        type: string
+      hwid:
+        example: ANDR-9F4A-882C
+        type: string
+      password:
+        example: StrongPass123!
+        type: string
+    type: object
+  api.LoginResponseDTO:
+    properties:
+      configs:
+        items:
+          $ref: '#/definitions/api.ConfigDTO'
+        type: array
+      email:
+        example: hamid@example.com
+        format: email
+        type: string
+      has_active_subscription:
+        example: true
+        type: boolean
+      id:
+        example: 1
+        type: integer
+      name:
+        example: hamid
+        type: string
+      session_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJlbWFpbCI6ImhhbWlkQGV4YW1wbGUuY29tIiwiZXhwIjoxNzk2MTI4MDAwfQ.signature
+        type: string
+    type: object
+  api.MessageDTO:
+    properties:
+      message:
+        example: Operation completed successfully.
+        type: string
+    type: object
+  api.PlanDTO:
+    properties:
+      discount_percent:
+        example: 20
+        type: integer
+      duration_days:
+        example: 90
+        type: integer
+      months:
+        example: 3
+        type: integer
+      price_cents:
+        example: 1199
+        type: integer
+      price_usd:
+        example: 11.99
+        type: number
+      tier:
+        enum:
+        - Pulse
+        - Vortex
+        - Apex
+        example: Vortex
+        type: string
+    type: object
+  api.RegisterDTO:
+    properties:
+      email:
+        example: hamid@example.com
+        format: email
+        type: string
+      hwid:
+        example: ANDR-9F4A-882C
+        type: string
+      name:
+        example: hamid
+        type: string
+      password:
+        example: StrongPass123!
+        type: string
+    type: object
+  api.SubscriptionRegisterDTO:
+    properties:
+      tier:
+        enum:
+        - Pulse
+        - Vortex
+        - Apex
+        example: Vortex
+        type: string
+    type: object
+  api.SubscriptionResponseDTO:
+    properties:
+      bytes_total:
+        example: 0
+        type: integer
+      bytes_used:
+        example: 104857600
+        type: integer
+      end_date:
+        example: "2027-02-27T16:00:00Z"
+        format: date-time
+        type: string
+      id:
+        example: 1
+        type: integer
+      is_active:
+        example: true
+        type: boolean
+      price:
+        example: 1199
+        type: integer
+      purchase_date:
+        example: "2026-11-29T16:00:00Z"
+        format: date-time
+        type: string
+      remaining_days:
+        example: 90
+        type: integer
+      start_date:
+        example: "2026-11-29T16:00:00Z"
+        format: date-time
+        type: string
+      tier:
+        enum:
+        - Pulse
+        - Vortex
+        - Apex
+        example: Vortex
+        type: string
+    type: object
+  ent.Configs:
+    properties:
+      device_id:
+        description: DeviceID holds the value of the "device_id" field.
+        type: integer
+      edges:
+        allOf:
+        - $ref: '#/definitions/ent.ConfigsEdges'
+        description: |-
+          Edges holds the relations/edges for other nodes in the graph.
+          The values are being populated by the ConfigsQuery when eager-loading is set.
+      id:
+        description: ID of the ent.
+        type: integer
+      location:
+        description: Location holds the value of the "location" field.
+        type: string
+      name:
+        description: Name holds the value of the "name" field.
+        type: string
+      route_address:
+        description: RouteAddress holds the value of the "route_address" field.
+        type: string
+      route_type:
+        description: RouteType holds the value of the "route_type" field.
+        type: string
+      subscription_id:
+        description: SubscriptionID holds the value of the "subscription_id" field.
+        type: integer
+      value:
+        description: Value holds the value of the "value" field.
+        type: string
+    type: object
+  ent.ConfigsEdges:
+    properties:
+      device:
+        allOf:
+        - $ref: '#/definitions/ent.Devices'
+        description: Device holds the value of the device edge.
+      subscription:
+        allOf:
+        - $ref: '#/definitions/ent.Subscriptions'
+        description: Subscription holds the value of the subscription edge.
+    type: object
+  ent.Devices:
+    properties:
+      bytes_total:
+        description: BytesTotal holds the value of the "bytes_total" field.
+        type: integer
+      bytes_used:
+        description: BytesUsed holds the value of the "bytes_used" field.
+        type: integer
+      edges:
+        allOf:
+        - $ref: '#/definitions/ent.DevicesEdges'
+        description: |-
+          Edges holds the relations/edges for other nodes in the graph.
+          The values are being populated by the DevicesQuery when eager-loading is set.
+      hwid:
+        description: Hwid holds the value of the "hwid" field.
+        type: string
+      id:
+        description: ID of the ent.
+        type: integer
+      panel_username:
+        description: PanelUsername holds the value of the "panel_username" field.
+        type: string
+      user_id:
+        description: UserID holds the value of the "user_id" field.
+        type: integer
+    type: object
+  ent.DevicesEdges:
+    properties:
+      configs:
+        description: Configs holds the value of the configs edge.
+        items:
+          $ref: '#/definitions/ent.Configs'
+        type: array
+      user:
+        allOf:
+        - $ref: '#/definitions/ent.User'
+        description: User holds the value of the user edge.
+    type: object
+  ent.Subscriptions:
+    properties:
+      bytes_total:
+        description: BytesTotal holds the value of the "bytes_total" field.
+        type: integer
+      bytes_used:
+        description: BytesUsed holds the value of the "bytes_used" field.
+        type: integer
+      edges:
+        allOf:
+        - $ref: '#/definitions/ent.SubscriptionsEdges'
+        description: |-
+          Edges holds the relations/edges for other nodes in the graph.
+          The values are being populated by the SubscriptionsQuery when eager-loading is set.
+      end_date:
+        description: EndDate holds the value of the "end_date" field.
+        type: string
+      id:
+        description: ID of the ent.
+        type: integer
+      is_active:
+        description: IsActive holds the value of the "is_active" field.
+        type: boolean
+      panel_username:
+        description: PanelUsername holds the value of the "panel_username" field.
+        type: string
+      price:
+        description: Price holds the value of the "price" field.
+        type: integer
+      purchase_date:
+        description: PurchaseDate holds the value of the "purchase_date" field.
+        type: string
+      start_date:
+        description: StartDate holds the value of the "start_date" field.
+        type: string
+      tier:
+        description: Tier holds the value of the "tier" field.
+        type: string
+      user_id:
+        description: UserID holds the value of the "user_id" field.
+        type: integer
+    type: object
+  ent.SubscriptionsEdges:
+    properties:
+      configs:
+        description: Configs holds the value of the configs edge.
+        items:
+          $ref: '#/definitions/ent.Configs'
+        type: array
+      user:
+        allOf:
+        - $ref: '#/definitions/ent.User'
+        description: User holds the value of the user edge.
+    type: object
+  ent.User:
+    properties:
+      created_at:
+        description: CreatedAt holds the value of the "created_at" field.
+        type: string
+      edges:
+        allOf:
+        - $ref: '#/definitions/ent.UserEdges'
+        description: |-
+          Edges holds the relations/edges for other nodes in the graph.
+          The values are being populated by the UserQuery when eager-loading is set.
+      email:
+        description: Email holds the value of the "email" field.
+        type: string
+      id:
+        description: ID of the ent.
+        type: integer
+      last_watched_ad_date:
+        description: LastWatchedAdDate holds the value of the "last_watched_ad_date"
+          field.
+        type: string
+      name:
+        description: Name holds the value of the "name" field.
+        type: string
+      updated_at:
+        description: UpdatedAt holds the value of the "updated_at" field.
+        type: string
+    type: object
+  ent.UserEdges:
+    properties:
+      device:
+        allOf:
+        - $ref: '#/definitions/ent.Devices'
+        description: Device holds the value of the device edge.
+      subscription:
+        description: Subscription holds the value of the subscription edge.
+        items:
+          $ref: '#/definitions/ent.Subscriptions'
+        type: array
+    type: object
+host: localhost:3000
 info:
   contact: {}
+  description: |-
+    Backend API for Ping Enhancer.
+    - **Auth:** Click Authorize and enter `Bearer <session_token>` returned by `/api/auth/login` or `/api/auth/register`.
+    - **Free Tier:** Register HWID via `/api/devices/register` (500 MB = `524288000` bytes), fetch configs via `/api/devices/configs` with `X-Device-HWID`.
+    - **Paid Tier:** Register one of `Pulse` (30d), `Vortex` (90d), or `Apex` (180d) via `/api/subscriptions/register`. Unlimited bandwidth is represented as `bytes_total: 0`.
+  title: Ping Enhancer API
+  version: "1.0"
 paths:
+  /api/auth/delete:
+    delete:
+      description: Deletes the currently authenticated user's account
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/api.MessageDTO'
+        "401":
+          description: MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED
+        "500":
+          description: INTERNAL_ERROR
+      security:
+      - BearerAuth: []
+      summary: Delete account
+      tags:
+      - Auth
+  /api/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates credentials, binds HWID, rotates session token, and
+        returns user + active configs
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/api.LoginDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/api.LoginResponseDTO'
+        "400":
+          description: INVALID_BODY | MISSING_FIELDS | UNREGISTERED_HWID
+        "401":
+          description: INVALID_CREDENTIALS
+        "500":
+          description: INTERNAL_ERROR
+      summary: Login
+      tags:
+      - Auth
+  /api/auth/logout:
+    post:
+      description: Invalidates the current JWT session token server-side and unlinks
+        the user's device
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/api.MessageDTO'
+        "401":
+          description: MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED
+        "500":
+          description: INTERNAL_ERROR
+      security:
+      - BearerAuth: []
+      summary: Logout
+      tags:
+      - Auth
+  /api/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Validates HWID, creates a new user, links the device, and returns
+        a JWT token
+      parameters:
+      - description: Register payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/api.RegisterDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/api.AuthResponseDTO'
+        "400":
+          description: INVALID_BODY | MISSING_FIELDS | UNREGISTERED_HWID
+        "409":
+          description: EMAIL_EXISTS | DEVICE_ALREADY_LINKED
+        "500":
+          description: INTERNAL_ERROR
+      summary: Register a new account
+      tags:
+      - Auth
+  /api/auth/users:
+    get:
+      description: Returns all user records
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/ent.User'
+            type: array
+        "500":
+          description: INTERNAL_ERROR
+      summary: List all users
+      tags:
+      - Auth
   /api/configs:
     get:
-      description: Fetches available server endpoints, user traffic/expiration info,
-        and raw WireGuard configurations
+      description: Returns WireGuard server configs for the test panel account
       produces:
       - application/json
       responses:
@@ -56,13 +539,78 @@ paths:
             items:
               $ref: '#/definitions/api.ConfigDTO'
             type: array
-      summary: Get WireGuard Configurations
+        "502":
+          description: PROVIDER_ERROR
+      summary: Get server configs (dev/test endpoint)
       tags:
-      - configs
+      - Configs
+  /api/devices/configs:
+    get:
+      description: Returns the WireGuard configs bound to the device HWID (500 MB
+        free tier)
+      parameters:
+      - default: ANDR-9F4A-882C
+        description: Device hardware ID
+        in: header
+        name: X-Device-HWID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/api.ConfigDTO'
+            type: array
+        "400":
+          description: MISSING_HWID
+        "404":
+          description: DEVICE_NOT_FOUND
+        "500":
+          description: INTERNAL_ERROR
+        "502":
+          description: PROVIDER_ERROR
+      summary: Get free device configs
+      tags:
+      - Devices
+  /api/devices/register:
+    post:
+      consumes:
+      - application/json
+      description: Idempotently registers a device HWID with 500 MB free quota and
+        provisions its WireGuard configs
+      parameters:
+      - description: Device HWID
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/api.DeviceRegisterDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/api.DeviceResponseDTO'
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/api.DeviceResponseDTO'
+        "400":
+          description: INVALID_BODY | MISSING_HWID
+        "500":
+          description: INTERNAL_ERROR
+        "502":
+          description: PROVIDER_ERROR
+      summary: Register device (HWID)
+      tags:
+      - Devices
   /api/games:
     get:
-      description: Retrieves a list of all supported games and their executable process
-        names
+      description: Returns all games available for per-game split routing
       produces:
       - application/json
       responses:
@@ -72,17 +620,19 @@ paths:
             items:
               $ref: '#/definitions/api.GameDTO'
             type: array
-      summary: Get all games
+        "500":
+          description: INTERNAL_ERROR
+      summary: List supported games
       tags:
-      - games
+      - Games
     post:
       consumes:
       - application/json
-      description: Adds a new game and its target process name to the database
+      description: Adds a new game and its Android package name
       parameters:
-      - description: Game payload
+      - description: Game details
         in: body
-        name: game
+        name: request
         required: true
         schema:
           $ref: '#/definitions/api.GameDTO'
@@ -93,14 +643,19 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/api.GameDTO'
-      summary: Create a new game
+        "400":
+          description: INVALID_BODY | MISSING_FIELDS
+        "500":
+          description: INTERNAL_ERROR
+      summary: Add a game
       tags:
-      - games
+      - Games
   /api/games/{name}:
     delete:
-      description: Removes a game from the database by its name
+      description: Deletes a game by its name
       parameters:
-      - description: Game Name (URL encoded)
+      - default: PUBG Mobile
+        description: Game name
         in: path
         name: name
         required: true
@@ -108,24 +663,33 @@ paths:
       produces:
       - application/json
       responses:
-        "204":
-          description: No Content
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/api.MessageDTO'
+        "400":
+          description: INVALID_PARAM
+        "404":
+          description: GAME_NOT_FOUND
+        "500":
+          description: INTERNAL_ERROR
       summary: Delete a game
       tags:
-      - games
+      - Games
     put:
       consumes:
       - application/json
-      description: Updates a game's name or process name by its current name
+      description: Updates a game's name and/or process_name by its current name
       parameters:
-      - description: Current Game Name (URL encoded)
+      - default: PUBG Mobile
+        description: Current game name
         in: path
         name: name
         required: true
         type: string
-      - description: Updated game fields
+      - description: Fields to update
         in: body
-        name: game
+        name: request
         required: true
         schema:
           $ref: '#/definitions/api.GameDTO'
@@ -136,7 +700,113 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/api.GameDTO'
-      summary: Update an existing game
+        "400":
+          description: INVALID_PARAM | INVALID_BODY | MISSING_FIELDS
+        "404":
+          description: GAME_NOT_FOUND
+        "500":
+          description: INTERNAL_ERROR
+      summary: Update a game
       tags:
-      - games
+      - Games
+  /api/subscriptions/configs:
+    get:
+      description: Returns WireGuard configs for the authenticated user's active subscription
+        (bytes_total = 0 means unlimited)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/api.ConfigDTO'
+            type: array
+        "401":
+          description: MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED
+        "404":
+          description: NO_ACTIVE_SUBSCRIPTION
+        "500":
+          description: INTERNAL_ERROR
+        "502":
+          description: PROVIDER_ERROR
+      security:
+      - BearerAuth: []
+      summary: Get active subscription configs
+      tags:
+      - Subscriptions
+  /api/subscriptions/history:
+    get:
+      description: Returns all subscriptions purchased by the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/api.SubscriptionResponseDTO'
+            type: array
+        "401":
+          description: MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED
+        "500":
+          description: INTERNAL_ERROR
+      security:
+      - BearerAuth: []
+      summary: Get subscription history
+      tags:
+      - Subscriptions
+  /api/subscriptions/plans:
+    get:
+      description: Returns the 3 fixed unlimited-bandwidth subscription plans
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/api.PlanDTO'
+            type: array
+      summary: List available subscription plans
+      tags:
+      - Subscriptions
+  /api/subscriptions/register:
+    post:
+      consumes:
+      - application/json
+      description: Purchases one of the 3 allowed plans (Pulse, Vortex, Apex) for
+        the authenticated user and provisions WireGuard configs
+      parameters:
+      - description: Plan tier name (Pulse, Vortex, or Apex)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/api.SubscriptionRegisterDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/api.SubscriptionResponseDTO'
+        "400":
+          description: INVALID_BODY | INVALID_TIER
+        "401":
+          description: MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED
+        "500":
+          description: INTERNAL_ERROR
+        "502":
+          description: PROVIDER_ERROR
+      security:
+      - BearerAuth: []
+      summary: Register a subscription
+      tags:
+      - Subscriptions
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

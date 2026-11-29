@@ -7,22 +7,20 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// Devices holds the schema definition for the Devices entity.
 type Devices struct {
 	ent.Schema
 }
 
-// Fields of the Devices.
 func (Devices) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("user_id").Optional(),
 		field.String("hwid").Unique(),
-		field.Int64("bytes_total").Default(0),
+		field.String("panel_username").Optional(),
+		field.Int64("bytes_total").Default(524288000), // 500 MB
 		field.Int64("bytes_used").Default(0),
 	}
 }
 
-// Edges of the Devices.
 func (Devices) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("user", User.Type).

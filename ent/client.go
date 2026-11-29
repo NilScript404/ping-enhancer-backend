@@ -346,22 +346,6 @@ func (c *ConfigsClient) GetX(ctx context.Context, id int) *Configs {
 	return obj
 }
 
-// QuerySubscription queries the subscription edge of a Configs.
-func (c *ConfigsClient) QuerySubscription(_m *Configs) *SubscriptionsQuery {
-	query := (&SubscriptionsClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(configs.Table, configs.FieldID, id),
-			sqlgraph.To(subscriptions.Table, subscriptions.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, configs.SubscriptionTable, configs.SubscriptionColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryDevice queries the device edge of a Configs.
 func (c *ConfigsClient) QueryDevice(_m *Configs) *DevicesQuery {
 	query := (&DevicesClient{config: c.config}).Query()
@@ -371,6 +355,22 @@ func (c *ConfigsClient) QueryDevice(_m *Configs) *DevicesQuery {
 			sqlgraph.From(configs.Table, configs.FieldID, id),
 			sqlgraph.To(devices.Table, devices.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, configs.DeviceTable, configs.DeviceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySubscription queries the subscription edge of a Configs.
+func (c *ConfigsClient) QuerySubscription(_m *Configs) *SubscriptionsQuery {
+	query := (&SubscriptionsClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(configs.Table, configs.FieldID, id),
+			sqlgraph.To(subscriptions.Table, subscriptions.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, configs.SubscriptionTable, configs.SubscriptionColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

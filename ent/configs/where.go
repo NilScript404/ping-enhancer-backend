@@ -54,29 +54,24 @@ func IDLTE(id int) predicate.Configs {
 	return predicate.Configs(sql.FieldLTE(FieldID, id))
 }
 
-// SubscriptionID applies equality check predicate on the "subscription_id" field. It's identical to SubscriptionIDEQ.
-func SubscriptionID(v int) predicate.Configs {
-	return predicate.Configs(sql.FieldEQ(FieldSubscriptionID, v))
-}
-
 // DeviceID applies equality check predicate on the "device_id" field. It's identical to DeviceIDEQ.
 func DeviceID(v int) predicate.Configs {
 	return predicate.Configs(sql.FieldEQ(FieldDeviceID, v))
 }
 
-// Location applies equality check predicate on the "location" field. It's identical to LocationEQ.
-func Location(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldEQ(FieldLocation, v))
-}
-
-// Value applies equality check predicate on the "value" field. It's identical to ValueEQ.
-func Value(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldEQ(FieldValue, v))
+// SubscriptionID applies equality check predicate on the "subscription_id" field. It's identical to SubscriptionIDEQ.
+func SubscriptionID(v int) predicate.Configs {
+	return predicate.Configs(sql.FieldEQ(FieldSubscriptionID, v))
 }
 
 // Name applies equality check predicate on the "name" field. It's identical to NameEQ.
 func Name(v string) predicate.Configs {
 	return predicate.Configs(sql.FieldEQ(FieldName, v))
+}
+
+// Location applies equality check predicate on the "location" field. It's identical to LocationEQ.
+func Location(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldEQ(FieldLocation, v))
 }
 
 // RouteType applies equality check predicate on the "route_type" field. It's identical to RouteTypeEQ.
@@ -87,6 +82,41 @@ func RouteType(v string) predicate.Configs {
 // RouteAddress applies equality check predicate on the "route_address" field. It's identical to RouteAddressEQ.
 func RouteAddress(v string) predicate.Configs {
 	return predicate.Configs(sql.FieldEQ(FieldRouteAddress, v))
+}
+
+// Value applies equality check predicate on the "value" field. It's identical to ValueEQ.
+func Value(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldEQ(FieldValue, v))
+}
+
+// DeviceIDEQ applies the EQ predicate on the "device_id" field.
+func DeviceIDEQ(v int) predicate.Configs {
+	return predicate.Configs(sql.FieldEQ(FieldDeviceID, v))
+}
+
+// DeviceIDNEQ applies the NEQ predicate on the "device_id" field.
+func DeviceIDNEQ(v int) predicate.Configs {
+	return predicate.Configs(sql.FieldNEQ(FieldDeviceID, v))
+}
+
+// DeviceIDIn applies the In predicate on the "device_id" field.
+func DeviceIDIn(vs ...int) predicate.Configs {
+	return predicate.Configs(sql.FieldIn(FieldDeviceID, vs...))
+}
+
+// DeviceIDNotIn applies the NotIn predicate on the "device_id" field.
+func DeviceIDNotIn(vs ...int) predicate.Configs {
+	return predicate.Configs(sql.FieldNotIn(FieldDeviceID, vs...))
+}
+
+// DeviceIDIsNil applies the IsNil predicate on the "device_id" field.
+func DeviceIDIsNil() predicate.Configs {
+	return predicate.Configs(sql.FieldIsNull(FieldDeviceID))
+}
+
+// DeviceIDNotNil applies the NotNil predicate on the "device_id" field.
+func DeviceIDNotNil() predicate.Configs {
+	return predicate.Configs(sql.FieldNotNull(FieldDeviceID))
 }
 
 // SubscriptionIDEQ applies the EQ predicate on the "subscription_id" field.
@@ -117,156 +147,6 @@ func SubscriptionIDIsNil() predicate.Configs {
 // SubscriptionIDNotNil applies the NotNil predicate on the "subscription_id" field.
 func SubscriptionIDNotNil() predicate.Configs {
 	return predicate.Configs(sql.FieldNotNull(FieldSubscriptionID))
-}
-
-// DeviceIDEQ applies the EQ predicate on the "device_id" field.
-func DeviceIDEQ(v int) predicate.Configs {
-	return predicate.Configs(sql.FieldEQ(FieldDeviceID, v))
-}
-
-// DeviceIDNEQ applies the NEQ predicate on the "device_id" field.
-func DeviceIDNEQ(v int) predicate.Configs {
-	return predicate.Configs(sql.FieldNEQ(FieldDeviceID, v))
-}
-
-// DeviceIDIn applies the In predicate on the "device_id" field.
-func DeviceIDIn(vs ...int) predicate.Configs {
-	return predicate.Configs(sql.FieldIn(FieldDeviceID, vs...))
-}
-
-// DeviceIDNotIn applies the NotIn predicate on the "device_id" field.
-func DeviceIDNotIn(vs ...int) predicate.Configs {
-	return predicate.Configs(sql.FieldNotIn(FieldDeviceID, vs...))
-}
-
-// LocationEQ applies the EQ predicate on the "location" field.
-func LocationEQ(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldEQ(FieldLocation, v))
-}
-
-// LocationNEQ applies the NEQ predicate on the "location" field.
-func LocationNEQ(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldNEQ(FieldLocation, v))
-}
-
-// LocationIn applies the In predicate on the "location" field.
-func LocationIn(vs ...string) predicate.Configs {
-	return predicate.Configs(sql.FieldIn(FieldLocation, vs...))
-}
-
-// LocationNotIn applies the NotIn predicate on the "location" field.
-func LocationNotIn(vs ...string) predicate.Configs {
-	return predicate.Configs(sql.FieldNotIn(FieldLocation, vs...))
-}
-
-// LocationGT applies the GT predicate on the "location" field.
-func LocationGT(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldGT(FieldLocation, v))
-}
-
-// LocationGTE applies the GTE predicate on the "location" field.
-func LocationGTE(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldGTE(FieldLocation, v))
-}
-
-// LocationLT applies the LT predicate on the "location" field.
-func LocationLT(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldLT(FieldLocation, v))
-}
-
-// LocationLTE applies the LTE predicate on the "location" field.
-func LocationLTE(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldLTE(FieldLocation, v))
-}
-
-// LocationContains applies the Contains predicate on the "location" field.
-func LocationContains(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldContains(FieldLocation, v))
-}
-
-// LocationHasPrefix applies the HasPrefix predicate on the "location" field.
-func LocationHasPrefix(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldHasPrefix(FieldLocation, v))
-}
-
-// LocationHasSuffix applies the HasSuffix predicate on the "location" field.
-func LocationHasSuffix(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldHasSuffix(FieldLocation, v))
-}
-
-// LocationEqualFold applies the EqualFold predicate on the "location" field.
-func LocationEqualFold(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldEqualFold(FieldLocation, v))
-}
-
-// LocationContainsFold applies the ContainsFold predicate on the "location" field.
-func LocationContainsFold(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldContainsFold(FieldLocation, v))
-}
-
-// ValueEQ applies the EQ predicate on the "value" field.
-func ValueEQ(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldEQ(FieldValue, v))
-}
-
-// ValueNEQ applies the NEQ predicate on the "value" field.
-func ValueNEQ(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldNEQ(FieldValue, v))
-}
-
-// ValueIn applies the In predicate on the "value" field.
-func ValueIn(vs ...string) predicate.Configs {
-	return predicate.Configs(sql.FieldIn(FieldValue, vs...))
-}
-
-// ValueNotIn applies the NotIn predicate on the "value" field.
-func ValueNotIn(vs ...string) predicate.Configs {
-	return predicate.Configs(sql.FieldNotIn(FieldValue, vs...))
-}
-
-// ValueGT applies the GT predicate on the "value" field.
-func ValueGT(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldGT(FieldValue, v))
-}
-
-// ValueGTE applies the GTE predicate on the "value" field.
-func ValueGTE(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldGTE(FieldValue, v))
-}
-
-// ValueLT applies the LT predicate on the "value" field.
-func ValueLT(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldLT(FieldValue, v))
-}
-
-// ValueLTE applies the LTE predicate on the "value" field.
-func ValueLTE(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldLTE(FieldValue, v))
-}
-
-// ValueContains applies the Contains predicate on the "value" field.
-func ValueContains(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldContains(FieldValue, v))
-}
-
-// ValueHasPrefix applies the HasPrefix predicate on the "value" field.
-func ValueHasPrefix(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldHasPrefix(FieldValue, v))
-}
-
-// ValueHasSuffix applies the HasSuffix predicate on the "value" field.
-func ValueHasSuffix(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldHasSuffix(FieldValue, v))
-}
-
-// ValueEqualFold applies the EqualFold predicate on the "value" field.
-func ValueEqualFold(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldEqualFold(FieldValue, v))
-}
-
-// ValueContainsFold applies the ContainsFold predicate on the "value" field.
-func ValueContainsFold(v string) predicate.Configs {
-	return predicate.Configs(sql.FieldContainsFold(FieldValue, v))
 }
 
 // NameEQ applies the EQ predicate on the "name" field.
@@ -332,6 +212,71 @@ func NameEqualFold(v string) predicate.Configs {
 // NameContainsFold applies the ContainsFold predicate on the "name" field.
 func NameContainsFold(v string) predicate.Configs {
 	return predicate.Configs(sql.FieldContainsFold(FieldName, v))
+}
+
+// LocationEQ applies the EQ predicate on the "location" field.
+func LocationEQ(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldEQ(FieldLocation, v))
+}
+
+// LocationNEQ applies the NEQ predicate on the "location" field.
+func LocationNEQ(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldNEQ(FieldLocation, v))
+}
+
+// LocationIn applies the In predicate on the "location" field.
+func LocationIn(vs ...string) predicate.Configs {
+	return predicate.Configs(sql.FieldIn(FieldLocation, vs...))
+}
+
+// LocationNotIn applies the NotIn predicate on the "location" field.
+func LocationNotIn(vs ...string) predicate.Configs {
+	return predicate.Configs(sql.FieldNotIn(FieldLocation, vs...))
+}
+
+// LocationGT applies the GT predicate on the "location" field.
+func LocationGT(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldGT(FieldLocation, v))
+}
+
+// LocationGTE applies the GTE predicate on the "location" field.
+func LocationGTE(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldGTE(FieldLocation, v))
+}
+
+// LocationLT applies the LT predicate on the "location" field.
+func LocationLT(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldLT(FieldLocation, v))
+}
+
+// LocationLTE applies the LTE predicate on the "location" field.
+func LocationLTE(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldLTE(FieldLocation, v))
+}
+
+// LocationContains applies the Contains predicate on the "location" field.
+func LocationContains(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldContains(FieldLocation, v))
+}
+
+// LocationHasPrefix applies the HasPrefix predicate on the "location" field.
+func LocationHasPrefix(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldHasPrefix(FieldLocation, v))
+}
+
+// LocationHasSuffix applies the HasSuffix predicate on the "location" field.
+func LocationHasSuffix(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldHasSuffix(FieldLocation, v))
+}
+
+// LocationEqualFold applies the EqualFold predicate on the "location" field.
+func LocationEqualFold(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldEqualFold(FieldLocation, v))
+}
+
+// LocationContainsFold applies the ContainsFold predicate on the "location" field.
+func LocationContainsFold(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldContainsFold(FieldLocation, v))
 }
 
 // RouteTypeEQ applies the EQ predicate on the "route_type" field.
@@ -464,27 +409,69 @@ func RouteAddressContainsFold(v string) predicate.Configs {
 	return predicate.Configs(sql.FieldContainsFold(FieldRouteAddress, v))
 }
 
-// HasSubscription applies the HasEdge predicate on the "subscription" edge.
-func HasSubscription() predicate.Configs {
-	return predicate.Configs(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, SubscriptionTable, SubscriptionColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
+// ValueEQ applies the EQ predicate on the "value" field.
+func ValueEQ(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldEQ(FieldValue, v))
 }
 
-// HasSubscriptionWith applies the HasEdge predicate on the "subscription" edge with a given conditions (other predicates).
-func HasSubscriptionWith(preds ...predicate.Subscriptions) predicate.Configs {
-	return predicate.Configs(func(s *sql.Selector) {
-		step := newSubscriptionStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
+// ValueNEQ applies the NEQ predicate on the "value" field.
+func ValueNEQ(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldNEQ(FieldValue, v))
+}
+
+// ValueIn applies the In predicate on the "value" field.
+func ValueIn(vs ...string) predicate.Configs {
+	return predicate.Configs(sql.FieldIn(FieldValue, vs...))
+}
+
+// ValueNotIn applies the NotIn predicate on the "value" field.
+func ValueNotIn(vs ...string) predicate.Configs {
+	return predicate.Configs(sql.FieldNotIn(FieldValue, vs...))
+}
+
+// ValueGT applies the GT predicate on the "value" field.
+func ValueGT(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldGT(FieldValue, v))
+}
+
+// ValueGTE applies the GTE predicate on the "value" field.
+func ValueGTE(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldGTE(FieldValue, v))
+}
+
+// ValueLT applies the LT predicate on the "value" field.
+func ValueLT(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldLT(FieldValue, v))
+}
+
+// ValueLTE applies the LTE predicate on the "value" field.
+func ValueLTE(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldLTE(FieldValue, v))
+}
+
+// ValueContains applies the Contains predicate on the "value" field.
+func ValueContains(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldContains(FieldValue, v))
+}
+
+// ValueHasPrefix applies the HasPrefix predicate on the "value" field.
+func ValueHasPrefix(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldHasPrefix(FieldValue, v))
+}
+
+// ValueHasSuffix applies the HasSuffix predicate on the "value" field.
+func ValueHasSuffix(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldHasSuffix(FieldValue, v))
+}
+
+// ValueEqualFold applies the EqualFold predicate on the "value" field.
+func ValueEqualFold(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldEqualFold(FieldValue, v))
+}
+
+// ValueContainsFold applies the ContainsFold predicate on the "value" field.
+func ValueContainsFold(v string) predicate.Configs {
+	return predicate.Configs(sql.FieldContainsFold(FieldValue, v))
 }
 
 // HasDevice applies the HasEdge predicate on the "device" edge.
@@ -502,6 +489,29 @@ func HasDevice() predicate.Configs {
 func HasDeviceWith(preds ...predicate.Devices) predicate.Configs {
 	return predicate.Configs(func(s *sql.Selector) {
 		step := newDeviceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasSubscription applies the HasEdge predicate on the "subscription" edge.
+func HasSubscription() predicate.Configs {
+	return predicate.Configs(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, SubscriptionTable, SubscriptionColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSubscriptionWith applies the HasEdge predicate on the "subscription" edge with a given conditions (other predicates).
+func HasSubscriptionWith(preds ...predicate.Subscriptions) predicate.Configs {
+	return predicate.Configs(func(s *sql.Selector) {
+		step := newSubscriptionStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

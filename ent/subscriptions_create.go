@@ -34,6 +34,14 @@ func (_c *SubscriptionsCreate) SetIsActive(v bool) *SubscriptionsCreate {
 	return _c
 }
 
+// SetNillableIsActive sets the "is_active" field if the given value is not nil.
+func (_c *SubscriptionsCreate) SetNillableIsActive(v *bool) *SubscriptionsCreate {
+	if v != nil {
+		_c.SetIsActive(*v)
+	}
+	return _c
+}
+
 // SetTier sets the "tier" field.
 func (_c *SubscriptionsCreate) SetTier(v string) *SubscriptionsCreate {
 	_c.mutation.SetTier(v)
@@ -43,6 +51,28 @@ func (_c *SubscriptionsCreate) SetTier(v string) *SubscriptionsCreate {
 // SetPrice sets the "price" field.
 func (_c *SubscriptionsCreate) SetPrice(v int) *SubscriptionsCreate {
 	_c.mutation.SetPrice(v)
+	return _c
+}
+
+// SetNillablePrice sets the "price" field if the given value is not nil.
+func (_c *SubscriptionsCreate) SetNillablePrice(v *int) *SubscriptionsCreate {
+	if v != nil {
+		_c.SetPrice(*v)
+	}
+	return _c
+}
+
+// SetPanelUsername sets the "panel_username" field.
+func (_c *SubscriptionsCreate) SetPanelUsername(v string) *SubscriptionsCreate {
+	_c.mutation.SetPanelUsername(v)
+	return _c
+}
+
+// SetNillablePanelUsername sets the "panel_username" field if the given value is not nil.
+func (_c *SubscriptionsCreate) SetNillablePanelUsername(v *string) *SubscriptionsCreate {
+	if v != nil {
+		_c.SetPanelUsername(*v)
+	}
 	return _c
 }
 
@@ -80,6 +110,14 @@ func (_c *SubscriptionsCreate) SetStartDate(v time.Time) *SubscriptionsCreate {
 	return _c
 }
 
+// SetNillableStartDate sets the "start_date" field if the given value is not nil.
+func (_c *SubscriptionsCreate) SetNillableStartDate(v *time.Time) *SubscriptionsCreate {
+	if v != nil {
+		_c.SetStartDate(*v)
+	}
+	return _c
+}
+
 // SetEndDate sets the "end_date" field.
 func (_c *SubscriptionsCreate) SetEndDate(v time.Time) *SubscriptionsCreate {
 	_c.mutation.SetEndDate(v)
@@ -89,6 +127,14 @@ func (_c *SubscriptionsCreate) SetEndDate(v time.Time) *SubscriptionsCreate {
 // SetPurchaseDate sets the "purchase_date" field.
 func (_c *SubscriptionsCreate) SetPurchaseDate(v time.Time) *SubscriptionsCreate {
 	_c.mutation.SetPurchaseDate(v)
+	return _c
+}
+
+// SetNillablePurchaseDate sets the "purchase_date" field if the given value is not nil.
+func (_c *SubscriptionsCreate) SetNillablePurchaseDate(v *time.Time) *SubscriptionsCreate {
+	if v != nil {
+		_c.SetPurchaseDate(*v)
+	}
 	return _c
 }
 
@@ -147,6 +193,14 @@ func (_c *SubscriptionsCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *SubscriptionsCreate) defaults() {
+	if _, ok := _c.mutation.IsActive(); !ok {
+		v := subscriptions.DefaultIsActive
+		_c.mutation.SetIsActive(v)
+	}
+	if _, ok := _c.mutation.Price(); !ok {
+		v := subscriptions.DefaultPrice
+		_c.mutation.SetPrice(v)
+	}
 	if _, ok := _c.mutation.BytesTotal(); !ok {
 		v := subscriptions.DefaultBytesTotal
 		_c.mutation.SetBytesTotal(v)
@@ -154,6 +208,14 @@ func (_c *SubscriptionsCreate) defaults() {
 	if _, ok := _c.mutation.BytesUsed(); !ok {
 		v := subscriptions.DefaultBytesUsed
 		_c.mutation.SetBytesUsed(v)
+	}
+	if _, ok := _c.mutation.StartDate(); !ok {
+		v := subscriptions.DefaultStartDate()
+		_c.mutation.SetStartDate(v)
+	}
+	if _, ok := _c.mutation.PurchaseDate(); !ok {
+		v := subscriptions.DefaultPurchaseDate()
+		_c.mutation.SetPurchaseDate(v)
 	}
 }
 
@@ -226,6 +288,10 @@ func (_c *SubscriptionsCreate) createSpec() (*Subscriptions, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.Price(); ok {
 		_spec.SetField(subscriptions.FieldPrice, field.TypeInt, value)
 		_node.Price = value
+	}
+	if value, ok := _c.mutation.PanelUsername(); ok {
+		_spec.SetField(subscriptions.FieldPanelUsername, field.TypeString, value)
+		_node.PanelUsername = value
 	}
 	if value, ok := _c.mutation.BytesTotal(); ok {
 		_spec.SetField(subscriptions.FieldBytesTotal, field.TypeInt64, value)

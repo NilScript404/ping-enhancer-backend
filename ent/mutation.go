@@ -41,16 +41,16 @@ type ConfigsMutation struct {
 	op                  Op
 	typ                 string
 	id                  *int
-	location            *string
-	value               *string
 	name                *string
+	location            *string
 	route_type          *string
 	route_address       *string
+	value               *string
 	clearedFields       map[string]struct{}
-	subscription        *int
-	clearedsubscription bool
 	device              *int
 	cleareddevice       bool
+	subscription        *int
+	clearedsubscription bool
 	done                bool
 	oldValue            func(context.Context) (*Configs, error)
 	predicates          []predicate.Configs
@@ -154,6 +154,55 @@ func (m *ConfigsMutation) IDs(ctx context.Context) ([]int, error) {
 	}
 }
 
+// SetDeviceID sets the "device_id" field.
+func (m *ConfigsMutation) SetDeviceID(i int) {
+	m.device = &i
+}
+
+// DeviceID returns the value of the "device_id" field in the mutation.
+func (m *ConfigsMutation) DeviceID() (r int, exists bool) {
+	v := m.device
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeviceID returns the old "device_id" field's value of the Configs entity.
+// If the Configs object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConfigsMutation) OldDeviceID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeviceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeviceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeviceID: %w", err)
+	}
+	return oldValue.DeviceID, nil
+}
+
+// ClearDeviceID clears the value of the "device_id" field.
+func (m *ConfigsMutation) ClearDeviceID() {
+	m.device = nil
+	m.clearedFields[configs.FieldDeviceID] = struct{}{}
+}
+
+// DeviceIDCleared returns if the "device_id" field was cleared in this mutation.
+func (m *ConfigsMutation) DeviceIDCleared() bool {
+	_, ok := m.clearedFields[configs.FieldDeviceID]
+	return ok
+}
+
+// ResetDeviceID resets all changes to the "device_id" field.
+func (m *ConfigsMutation) ResetDeviceID() {
+	m.device = nil
+	delete(m.clearedFields, configs.FieldDeviceID)
+}
+
 // SetSubscriptionID sets the "subscription_id" field.
 func (m *ConfigsMutation) SetSubscriptionID(i int) {
 	m.subscription = &i
@@ -203,40 +252,40 @@ func (m *ConfigsMutation) ResetSubscriptionID() {
 	delete(m.clearedFields, configs.FieldSubscriptionID)
 }
 
-// SetDeviceID sets the "device_id" field.
-func (m *ConfigsMutation) SetDeviceID(i int) {
-	m.device = &i
+// SetName sets the "name" field.
+func (m *ConfigsMutation) SetName(s string) {
+	m.name = &s
 }
 
-// DeviceID returns the value of the "device_id" field in the mutation.
-func (m *ConfigsMutation) DeviceID() (r int, exists bool) {
-	v := m.device
+// Name returns the value of the "name" field in the mutation.
+func (m *ConfigsMutation) Name() (r string, exists bool) {
+	v := m.name
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldDeviceID returns the old "device_id" field's value of the Configs entity.
+// OldName returns the old "name" field's value of the Configs entity.
 // If the Configs object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConfigsMutation) OldDeviceID(ctx context.Context) (v int, err error) {
+func (m *ConfigsMutation) OldName(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDeviceID is only allowed on UpdateOne operations")
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDeviceID requires an ID field in the mutation")
+		return v, errors.New("OldName requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDeviceID: %w", err)
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
 	}
-	return oldValue.DeviceID, nil
+	return oldValue.Name, nil
 }
 
-// ResetDeviceID resets all changes to the "device_id" field.
-func (m *ConfigsMutation) ResetDeviceID() {
-	m.device = nil
+// ResetName resets all changes to the "name" field.
+func (m *ConfigsMutation) ResetName() {
+	m.name = nil
 }
 
 // SetLocation sets the "location" field.
@@ -273,78 +322,6 @@ func (m *ConfigsMutation) OldLocation(ctx context.Context) (v string, err error)
 // ResetLocation resets all changes to the "location" field.
 func (m *ConfigsMutation) ResetLocation() {
 	m.location = nil
-}
-
-// SetValue sets the "value" field.
-func (m *ConfigsMutation) SetValue(s string) {
-	m.value = &s
-}
-
-// Value returns the value of the "value" field in the mutation.
-func (m *ConfigsMutation) Value() (r string, exists bool) {
-	v := m.value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldValue returns the old "value" field's value of the Configs entity.
-// If the Configs object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConfigsMutation) OldValue(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldValue is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldValue requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldValue: %w", err)
-	}
-	return oldValue.Value, nil
-}
-
-// ResetValue resets all changes to the "value" field.
-func (m *ConfigsMutation) ResetValue() {
-	m.value = nil
-}
-
-// SetName sets the "name" field.
-func (m *ConfigsMutation) SetName(s string) {
-	m.name = &s
-}
-
-// Name returns the value of the "name" field in the mutation.
-func (m *ConfigsMutation) Name() (r string, exists bool) {
-	v := m.name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldName returns the old "name" field's value of the Configs entity.
-// If the Configs object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConfigsMutation) OldName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
-	}
-	return oldValue.Name, nil
-}
-
-// ResetName resets all changes to the "name" field.
-func (m *ConfigsMutation) ResetName() {
-	m.name = nil
 }
 
 // SetRouteType sets the "route_type" field.
@@ -419,6 +396,69 @@ func (m *ConfigsMutation) ResetRouteAddress() {
 	m.route_address = nil
 }
 
+// SetValue sets the "value" field.
+func (m *ConfigsMutation) SetValue(s string) {
+	m.value = &s
+}
+
+// Value returns the value of the "value" field in the mutation.
+func (m *ConfigsMutation) Value() (r string, exists bool) {
+	v := m.value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldValue returns the old "value" field's value of the Configs entity.
+// If the Configs object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConfigsMutation) OldValue(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldValue: %w", err)
+	}
+	return oldValue.Value, nil
+}
+
+// ResetValue resets all changes to the "value" field.
+func (m *ConfigsMutation) ResetValue() {
+	m.value = nil
+}
+
+// ClearDevice clears the "device" edge to the Devices entity.
+func (m *ConfigsMutation) ClearDevice() {
+	m.cleareddevice = true
+	m.clearedFields[configs.FieldDeviceID] = struct{}{}
+}
+
+// DeviceCleared reports if the "device" edge to the Devices entity was cleared.
+func (m *ConfigsMutation) DeviceCleared() bool {
+	return m.DeviceIDCleared() || m.cleareddevice
+}
+
+// DeviceIDs returns the "device" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DeviceID instead. It exists only for internal usage by the builders.
+func (m *ConfigsMutation) DeviceIDs() (ids []int) {
+	if id := m.device; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDevice resets all changes to the "device" edge.
+func (m *ConfigsMutation) ResetDevice() {
+	m.device = nil
+	m.cleareddevice = false
+}
+
 // ClearSubscription clears the "subscription" edge to the Subscriptions entity.
 func (m *ConfigsMutation) ClearSubscription() {
 	m.clearedsubscription = true
@@ -444,33 +484,6 @@ func (m *ConfigsMutation) SubscriptionIDs() (ids []int) {
 func (m *ConfigsMutation) ResetSubscription() {
 	m.subscription = nil
 	m.clearedsubscription = false
-}
-
-// ClearDevice clears the "device" edge to the Devices entity.
-func (m *ConfigsMutation) ClearDevice() {
-	m.cleareddevice = true
-	m.clearedFields[configs.FieldDeviceID] = struct{}{}
-}
-
-// DeviceCleared reports if the "device" edge to the Devices entity was cleared.
-func (m *ConfigsMutation) DeviceCleared() bool {
-	return m.cleareddevice
-}
-
-// DeviceIDs returns the "device" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// DeviceID instead. It exists only for internal usage by the builders.
-func (m *ConfigsMutation) DeviceIDs() (ids []int) {
-	if id := m.device; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetDevice resets all changes to the "device" edge.
-func (m *ConfigsMutation) ResetDevice() {
-	m.device = nil
-	m.cleareddevice = false
 }
 
 // Where appends a list predicates to the ConfigsMutation builder.
@@ -508,26 +521,26 @@ func (m *ConfigsMutation) Type() string {
 // AddedFields().
 func (m *ConfigsMutation) Fields() []string {
 	fields := make([]string, 0, 7)
-	if m.subscription != nil {
-		fields = append(fields, configs.FieldSubscriptionID)
-	}
 	if m.device != nil {
 		fields = append(fields, configs.FieldDeviceID)
 	}
-	if m.location != nil {
-		fields = append(fields, configs.FieldLocation)
-	}
-	if m.value != nil {
-		fields = append(fields, configs.FieldValue)
+	if m.subscription != nil {
+		fields = append(fields, configs.FieldSubscriptionID)
 	}
 	if m.name != nil {
 		fields = append(fields, configs.FieldName)
+	}
+	if m.location != nil {
+		fields = append(fields, configs.FieldLocation)
 	}
 	if m.route_type != nil {
 		fields = append(fields, configs.FieldRouteType)
 	}
 	if m.route_address != nil {
 		fields = append(fields, configs.FieldRouteAddress)
+	}
+	if m.value != nil {
+		fields = append(fields, configs.FieldValue)
 	}
 	return fields
 }
@@ -537,20 +550,20 @@ func (m *ConfigsMutation) Fields() []string {
 // schema.
 func (m *ConfigsMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case configs.FieldSubscriptionID:
-		return m.SubscriptionID()
 	case configs.FieldDeviceID:
 		return m.DeviceID()
-	case configs.FieldLocation:
-		return m.Location()
-	case configs.FieldValue:
-		return m.Value()
+	case configs.FieldSubscriptionID:
+		return m.SubscriptionID()
 	case configs.FieldName:
 		return m.Name()
+	case configs.FieldLocation:
+		return m.Location()
 	case configs.FieldRouteType:
 		return m.RouteType()
 	case configs.FieldRouteAddress:
 		return m.RouteAddress()
+	case configs.FieldValue:
+		return m.Value()
 	}
 	return nil, false
 }
@@ -560,20 +573,20 @@ func (m *ConfigsMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *ConfigsMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case configs.FieldSubscriptionID:
-		return m.OldSubscriptionID(ctx)
 	case configs.FieldDeviceID:
 		return m.OldDeviceID(ctx)
-	case configs.FieldLocation:
-		return m.OldLocation(ctx)
-	case configs.FieldValue:
-		return m.OldValue(ctx)
+	case configs.FieldSubscriptionID:
+		return m.OldSubscriptionID(ctx)
 	case configs.FieldName:
 		return m.OldName(ctx)
+	case configs.FieldLocation:
+		return m.OldLocation(ctx)
 	case configs.FieldRouteType:
 		return m.OldRouteType(ctx)
 	case configs.FieldRouteAddress:
 		return m.OldRouteAddress(ctx)
+	case configs.FieldValue:
+		return m.OldValue(ctx)
 	}
 	return nil, fmt.Errorf("unknown Configs field %s", name)
 }
@@ -583,13 +596,6 @@ func (m *ConfigsMutation) OldField(ctx context.Context, name string) (ent.Value,
 // type.
 func (m *ConfigsMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case configs.FieldSubscriptionID:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSubscriptionID(v)
-		return nil
 	case configs.FieldDeviceID:
 		v, ok := value.(int)
 		if !ok {
@@ -597,19 +603,12 @@ func (m *ConfigsMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDeviceID(v)
 		return nil
-	case configs.FieldLocation:
-		v, ok := value.(string)
+	case configs.FieldSubscriptionID:
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLocation(v)
-		return nil
-	case configs.FieldValue:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetValue(v)
+		m.SetSubscriptionID(v)
 		return nil
 	case configs.FieldName:
 		v, ok := value.(string)
@@ -617,6 +616,13 @@ func (m *ConfigsMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetName(v)
+		return nil
+	case configs.FieldLocation:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocation(v)
 		return nil
 	case configs.FieldRouteType:
 		v, ok := value.(string)
@@ -631,6 +637,13 @@ func (m *ConfigsMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRouteAddress(v)
+		return nil
+	case configs.FieldValue:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetValue(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Configs field %s", name)
@@ -665,6 +678,9 @@ func (m *ConfigsMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *ConfigsMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(configs.FieldDeviceID) {
+		fields = append(fields, configs.FieldDeviceID)
+	}
 	if m.FieldCleared(configs.FieldSubscriptionID) {
 		fields = append(fields, configs.FieldSubscriptionID)
 	}
@@ -682,6 +698,9 @@ func (m *ConfigsMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *ConfigsMutation) ClearField(name string) error {
 	switch name {
+	case configs.FieldDeviceID:
+		m.ClearDeviceID()
+		return nil
 	case configs.FieldSubscriptionID:
 		m.ClearSubscriptionID()
 		return nil
@@ -693,26 +712,26 @@ func (m *ConfigsMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *ConfigsMutation) ResetField(name string) error {
 	switch name {
-	case configs.FieldSubscriptionID:
-		m.ResetSubscriptionID()
-		return nil
 	case configs.FieldDeviceID:
 		m.ResetDeviceID()
 		return nil
-	case configs.FieldLocation:
-		m.ResetLocation()
-		return nil
-	case configs.FieldValue:
-		m.ResetValue()
+	case configs.FieldSubscriptionID:
+		m.ResetSubscriptionID()
 		return nil
 	case configs.FieldName:
 		m.ResetName()
+		return nil
+	case configs.FieldLocation:
+		m.ResetLocation()
 		return nil
 	case configs.FieldRouteType:
 		m.ResetRouteType()
 		return nil
 	case configs.FieldRouteAddress:
 		m.ResetRouteAddress()
+		return nil
+	case configs.FieldValue:
+		m.ResetValue()
 		return nil
 	}
 	return fmt.Errorf("unknown Configs field %s", name)
@@ -721,11 +740,11 @@ func (m *ConfigsMutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ConfigsMutation) AddedEdges() []string {
 	edges := make([]string, 0, 2)
-	if m.subscription != nil {
-		edges = append(edges, configs.EdgeSubscription)
-	}
 	if m.device != nil {
 		edges = append(edges, configs.EdgeDevice)
+	}
+	if m.subscription != nil {
+		edges = append(edges, configs.EdgeSubscription)
 	}
 	return edges
 }
@@ -734,12 +753,12 @@ func (m *ConfigsMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *ConfigsMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case configs.EdgeSubscription:
-		if id := m.subscription; id != nil {
-			return []ent.Value{*id}
-		}
 	case configs.EdgeDevice:
 		if id := m.device; id != nil {
+			return []ent.Value{*id}
+		}
+	case configs.EdgeSubscription:
+		if id := m.subscription; id != nil {
 			return []ent.Value{*id}
 		}
 	}
@@ -761,11 +780,11 @@ func (m *ConfigsMutation) RemovedIDs(name string) []ent.Value {
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ConfigsMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 2)
-	if m.clearedsubscription {
-		edges = append(edges, configs.EdgeSubscription)
-	}
 	if m.cleareddevice {
 		edges = append(edges, configs.EdgeDevice)
+	}
+	if m.clearedsubscription {
+		edges = append(edges, configs.EdgeSubscription)
 	}
 	return edges
 }
@@ -774,10 +793,10 @@ func (m *ConfigsMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *ConfigsMutation) EdgeCleared(name string) bool {
 	switch name {
-	case configs.EdgeSubscription:
-		return m.clearedsubscription
 	case configs.EdgeDevice:
 		return m.cleareddevice
+	case configs.EdgeSubscription:
+		return m.clearedsubscription
 	}
 	return false
 }
@@ -786,11 +805,11 @@ func (m *ConfigsMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *ConfigsMutation) ClearEdge(name string) error {
 	switch name {
-	case configs.EdgeSubscription:
-		m.ClearSubscription()
-		return nil
 	case configs.EdgeDevice:
 		m.ClearDevice()
+		return nil
+	case configs.EdgeSubscription:
+		m.ClearSubscription()
 		return nil
 	}
 	return fmt.Errorf("unknown Configs unique edge %s", name)
@@ -800,11 +819,11 @@ func (m *ConfigsMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ConfigsMutation) ResetEdge(name string) error {
 	switch name {
-	case configs.EdgeSubscription:
-		m.ResetSubscription()
-		return nil
 	case configs.EdgeDevice:
 		m.ResetDevice()
+		return nil
+	case configs.EdgeSubscription:
+		m.ResetSubscription()
 		return nil
 	}
 	return fmt.Errorf("unknown Configs edge %s", name)
@@ -817,6 +836,7 @@ type DevicesMutation struct {
 	typ            string
 	id             *int
 	hwid           *string
+	panel_username *string
 	bytes_total    *int64
 	addbytes_total *int64
 	bytes_used     *int64
@@ -1013,6 +1033,55 @@ func (m *DevicesMutation) OldHwid(ctx context.Context) (v string, err error) {
 // ResetHwid resets all changes to the "hwid" field.
 func (m *DevicesMutation) ResetHwid() {
 	m.hwid = nil
+}
+
+// SetPanelUsername sets the "panel_username" field.
+func (m *DevicesMutation) SetPanelUsername(s string) {
+	m.panel_username = &s
+}
+
+// PanelUsername returns the value of the "panel_username" field in the mutation.
+func (m *DevicesMutation) PanelUsername() (r string, exists bool) {
+	v := m.panel_username
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPanelUsername returns the old "panel_username" field's value of the Devices entity.
+// If the Devices object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DevicesMutation) OldPanelUsername(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPanelUsername is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPanelUsername requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPanelUsername: %w", err)
+	}
+	return oldValue.PanelUsername, nil
+}
+
+// ClearPanelUsername clears the value of the "panel_username" field.
+func (m *DevicesMutation) ClearPanelUsername() {
+	m.panel_username = nil
+	m.clearedFields[devices.FieldPanelUsername] = struct{}{}
+}
+
+// PanelUsernameCleared returns if the "panel_username" field was cleared in this mutation.
+func (m *DevicesMutation) PanelUsernameCleared() bool {
+	_, ok := m.clearedFields[devices.FieldPanelUsername]
+	return ok
+}
+
+// ResetPanelUsername resets all changes to the "panel_username" field.
+func (m *DevicesMutation) ResetPanelUsername() {
+	m.panel_username = nil
+	delete(m.clearedFields, devices.FieldPanelUsername)
 }
 
 // SetBytesTotal sets the "bytes_total" field.
@@ -1242,12 +1311,15 @@ func (m *DevicesMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DevicesMutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 5)
 	if m.user != nil {
 		fields = append(fields, devices.FieldUserID)
 	}
 	if m.hwid != nil {
 		fields = append(fields, devices.FieldHwid)
+	}
+	if m.panel_username != nil {
+		fields = append(fields, devices.FieldPanelUsername)
 	}
 	if m.bytes_total != nil {
 		fields = append(fields, devices.FieldBytesTotal)
@@ -1267,6 +1339,8 @@ func (m *DevicesMutation) Field(name string) (ent.Value, bool) {
 		return m.UserID()
 	case devices.FieldHwid:
 		return m.Hwid()
+	case devices.FieldPanelUsername:
+		return m.PanelUsername()
 	case devices.FieldBytesTotal:
 		return m.BytesTotal()
 	case devices.FieldBytesUsed:
@@ -1284,6 +1358,8 @@ func (m *DevicesMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldUserID(ctx)
 	case devices.FieldHwid:
 		return m.OldHwid(ctx)
+	case devices.FieldPanelUsername:
+		return m.OldPanelUsername(ctx)
 	case devices.FieldBytesTotal:
 		return m.OldBytesTotal(ctx)
 	case devices.FieldBytesUsed:
@@ -1310,6 +1386,13 @@ func (m *DevicesMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetHwid(v)
+		return nil
+	case devices.FieldPanelUsername:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPanelUsername(v)
 		return nil
 	case devices.FieldBytesTotal:
 		v, ok := value.(int64)
@@ -1385,6 +1468,9 @@ func (m *DevicesMutation) ClearedFields() []string {
 	if m.FieldCleared(devices.FieldUserID) {
 		fields = append(fields, devices.FieldUserID)
 	}
+	if m.FieldCleared(devices.FieldPanelUsername) {
+		fields = append(fields, devices.FieldPanelUsername)
+	}
 	return fields
 }
 
@@ -1402,6 +1488,9 @@ func (m *DevicesMutation) ClearField(name string) error {
 	case devices.FieldUserID:
 		m.ClearUserID()
 		return nil
+	case devices.FieldPanelUsername:
+		m.ClearPanelUsername()
+		return nil
 	}
 	return fmt.Errorf("unknown Devices nullable field %s", name)
 }
@@ -1415,6 +1504,9 @@ func (m *DevicesMutation) ResetField(name string) error {
 		return nil
 	case devices.FieldHwid:
 		m.ResetHwid()
+		return nil
+	case devices.FieldPanelUsername:
+		m.ResetPanelUsername()
 		return nil
 	case devices.FieldBytesTotal:
 		m.ResetBytesTotal()
@@ -1918,6 +2010,7 @@ type SubscriptionsMutation struct {
 	tier           *string
 	price          *int
 	addprice       *int
+	panel_username *string
 	bytes_total    *int64
 	addbytes_total *int64
 	bytes_used     *int64
@@ -2196,6 +2289,55 @@ func (m *SubscriptionsMutation) AddedPrice() (r int, exists bool) {
 func (m *SubscriptionsMutation) ResetPrice() {
 	m.price = nil
 	m.addprice = nil
+}
+
+// SetPanelUsername sets the "panel_username" field.
+func (m *SubscriptionsMutation) SetPanelUsername(s string) {
+	m.panel_username = &s
+}
+
+// PanelUsername returns the value of the "panel_username" field in the mutation.
+func (m *SubscriptionsMutation) PanelUsername() (r string, exists bool) {
+	v := m.panel_username
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPanelUsername returns the old "panel_username" field's value of the Subscriptions entity.
+// If the Subscriptions object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriptionsMutation) OldPanelUsername(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPanelUsername is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPanelUsername requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPanelUsername: %w", err)
+	}
+	return oldValue.PanelUsername, nil
+}
+
+// ClearPanelUsername clears the value of the "panel_username" field.
+func (m *SubscriptionsMutation) ClearPanelUsername() {
+	m.panel_username = nil
+	m.clearedFields[subscriptions.FieldPanelUsername] = struct{}{}
+}
+
+// PanelUsernameCleared returns if the "panel_username" field was cleared in this mutation.
+func (m *SubscriptionsMutation) PanelUsernameCleared() bool {
+	_, ok := m.clearedFields[subscriptions.FieldPanelUsername]
+	return ok
+}
+
+// ResetPanelUsername resets all changes to the "panel_username" field.
+func (m *SubscriptionsMutation) ResetPanelUsername() {
+	m.panel_username = nil
+	delete(m.clearedFields, subscriptions.FieldPanelUsername)
 }
 
 // SetBytesTotal sets the "bytes_total" field.
@@ -2533,7 +2675,7 @@ func (m *SubscriptionsMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SubscriptionsMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.user != nil {
 		fields = append(fields, subscriptions.FieldUserID)
 	}
@@ -2545,6 +2687,9 @@ func (m *SubscriptionsMutation) Fields() []string {
 	}
 	if m.price != nil {
 		fields = append(fields, subscriptions.FieldPrice)
+	}
+	if m.panel_username != nil {
+		fields = append(fields, subscriptions.FieldPanelUsername)
 	}
 	if m.bytes_total != nil {
 		fields = append(fields, subscriptions.FieldBytesTotal)
@@ -2577,6 +2722,8 @@ func (m *SubscriptionsMutation) Field(name string) (ent.Value, bool) {
 		return m.Tier()
 	case subscriptions.FieldPrice:
 		return m.Price()
+	case subscriptions.FieldPanelUsername:
+		return m.PanelUsername()
 	case subscriptions.FieldBytesTotal:
 		return m.BytesTotal()
 	case subscriptions.FieldBytesUsed:
@@ -2604,6 +2751,8 @@ func (m *SubscriptionsMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldTier(ctx)
 	case subscriptions.FieldPrice:
 		return m.OldPrice(ctx)
+	case subscriptions.FieldPanelUsername:
+		return m.OldPanelUsername(ctx)
 	case subscriptions.FieldBytesTotal:
 		return m.OldBytesTotal(ctx)
 	case subscriptions.FieldBytesUsed:
@@ -2650,6 +2799,13 @@ func (m *SubscriptionsMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPrice(v)
+		return nil
+	case subscriptions.FieldPanelUsername:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPanelUsername(v)
 		return nil
 	case subscriptions.FieldBytesTotal:
 		v, ok := value.(int64)
@@ -2754,7 +2910,11 @@ func (m *SubscriptionsMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *SubscriptionsMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(subscriptions.FieldPanelUsername) {
+		fields = append(fields, subscriptions.FieldPanelUsername)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -2767,6 +2927,11 @@ func (m *SubscriptionsMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *SubscriptionsMutation) ClearField(name string) error {
+	switch name {
+	case subscriptions.FieldPanelUsername:
+		m.ClearPanelUsername()
+		return nil
+	}
 	return fmt.Errorf("unknown Subscriptions nullable field %s", name)
 }
 
@@ -2785,6 +2950,9 @@ func (m *SubscriptionsMutation) ResetField(name string) error {
 		return nil
 	case subscriptions.FieldPrice:
 		m.ResetPrice()
+		return nil
+	case subscriptions.FieldPanelUsername:
+		m.ResetPanelUsername()
 		return nil
 	case subscriptions.FieldBytesTotal:
 		m.ResetBytesTotal()
@@ -3154,7 +3322,7 @@ func (m *UserMutation) SessionToken() (r string, exists bool) {
 // OldSessionToken returns the old "session_token" field's value of the User entity.
 // If the User object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldSessionToken(ctx context.Context) (v *string, err error) {
+func (m *UserMutation) OldSessionToken(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldSessionToken is only allowed on UpdateOne operations")
 	}
@@ -3275,7 +3443,7 @@ func (m *UserMutation) LastWatchedAdDate() (r time.Time, exists bool) {
 // OldLastWatchedAdDate returns the old "last_watched_ad_date" field's value of the User entity.
 // If the User object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldLastWatchedAdDate(ctx context.Context) (v *time.Time, err error) {
+func (m *UserMutation) OldLastWatchedAdDate(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldLastWatchedAdDate is only allowed on UpdateOne operations")
 	}

@@ -26,6 +26,8 @@ type Subscriptions struct {
 	Tier string `json:"tier,omitempty"`
 	// Price holds the value of the "price" field.
 	Price int `json:"price,omitempty"`
+	// PanelUsername holds the value of the "panel_username" field.
+	PanelUsername string `json:"panel_username,omitempty"`
 	// BytesTotal holds the value of the "bytes_total" field.
 	BytesTotal int64 `json:"bytes_total,omitempty"`
 	// BytesUsed holds the value of the "bytes_used" field.
@@ -82,7 +84,7 @@ func (*Subscriptions) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case subscriptions.FieldID, subscriptions.FieldUserID, subscriptions.FieldPrice, subscriptions.FieldBytesTotal, subscriptions.FieldBytesUsed:
 			values[i] = new(sql.NullInt64)
-		case subscriptions.FieldTier:
+		case subscriptions.FieldTier, subscriptions.FieldPanelUsername:
 			values[i] = new(sql.NullString)
 		case subscriptions.FieldStartDate, subscriptions.FieldEndDate, subscriptions.FieldPurchaseDate:
 			values[i] = new(sql.NullTime)
@@ -130,6 +132,12 @@ func (_m *Subscriptions) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field price", values[i])
 			} else if value.Valid {
 				_m.Price = int(value.Int64)
+			}
+		case subscriptions.FieldPanelUsername:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field panel_username", values[i])
+			} else if value.Valid {
+				_m.PanelUsername = value.String
 			}
 		case subscriptions.FieldBytesTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -218,6 +226,9 @@ func (_m *Subscriptions) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("price=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Price))
+	builder.WriteString(", ")
+	builder.WriteString("panel_username=")
+	builder.WriteString(_m.PanelUsername)
 	builder.WriteString(", ")
 	builder.WriteString("bytes_total=")
 	builder.WriteString(fmt.Sprintf("%v", _m.BytesTotal))

@@ -18,20 +18,20 @@ type Configs struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int `json:"id,omitempty"`
-	// SubscriptionID holds the value of the "subscription_id" field.
-	SubscriptionID int `json:"subscription_id,omitempty"`
 	// DeviceID holds the value of the "device_id" field.
 	DeviceID int `json:"device_id,omitempty"`
-	// Location holds the value of the "location" field.
-	Location string `json:"location,omitempty"`
-	// Value holds the value of the "value" field.
-	Value string `json:"value,omitempty"`
+	// SubscriptionID holds the value of the "subscription_id" field.
+	SubscriptionID int `json:"subscription_id,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
+	// Location holds the value of the "location" field.
+	Location string `json:"location,omitempty"`
 	// RouteType holds the value of the "route_type" field.
 	RouteType string `json:"route_type,omitempty"`
 	// RouteAddress holds the value of the "route_address" field.
 	RouteAddress string `json:"route_address,omitempty"`
+	// Value holds the value of the "value" field.
+	Value string `json:"value,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConfigsQuery when eager-loading is set.
 	Edges        ConfigsEdges `json:"edges"`
@@ -40,24 +40,13 @@ type Configs struct {
 
 // ConfigsEdges holds the relations/edges for other nodes in the graph.
 type ConfigsEdges struct {
-	// Subscription holds the value of the subscription edge.
-	Subscription *Subscriptions `json:"subscription,omitempty"`
 	// Device holds the value of the device edge.
 	Device *Devices `json:"device,omitempty"`
+	// Subscription holds the value of the subscription edge.
+	Subscription *Subscriptions `json:"subscription,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [2]bool
-}
-
-// SubscriptionOrErr returns the Subscription value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e ConfigsEdges) SubscriptionOrErr() (*Subscriptions, error) {
-	if e.Subscription != nil {
-		return e.Subscription, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: subscriptions.Label}
-	}
-	return nil, &NotLoadedError{edge: "subscription"}
 }
 
 // DeviceOrErr returns the Device value or an error if the edge
@@ -65,10 +54,21 @@ func (e ConfigsEdges) SubscriptionOrErr() (*Subscriptions, error) {
 func (e ConfigsEdges) DeviceOrErr() (*Devices, error) {
 	if e.Device != nil {
 		return e.Device, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[0] {
 		return nil, &NotFoundError{label: devices.Label}
 	}
 	return nil, &NotLoadedError{edge: "device"}
+}
+
+// SubscriptionOrErr returns the Subscription value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ConfigsEdges) SubscriptionOrErr() (*Subscriptions, error) {
+	if e.Subscription != nil {
+		return e.Subscription, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: subscriptions.Label}
+	}
+	return nil, &NotLoadedError{edge: "subscription"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -76,9 +76,9 @@ func (*Configs) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case configs.FieldID, configs.FieldSubscriptionID, configs.FieldDeviceID:
+		case configs.FieldID, configs.FieldDeviceID, configs.FieldSubscriptionID:
 			values[i] = new(sql.NullInt64)
-		case configs.FieldLocation, configs.FieldValue, configs.FieldName, configs.FieldRouteType, configs.FieldRouteAddress:
+		case configs.FieldName, configs.FieldLocation, configs.FieldRouteType, configs.FieldRouteAddress, configs.FieldValue:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -101,35 +101,29 @@ func (_m *Configs) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int(value.Int64)
-		case configs.FieldSubscriptionID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field subscription_id", values[i])
-			} else if value.Valid {
-				_m.SubscriptionID = int(value.Int64)
-			}
 		case configs.FieldDeviceID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field device_id", values[i])
 			} else if value.Valid {
 				_m.DeviceID = int(value.Int64)
 			}
-		case configs.FieldLocation:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field location", values[i])
+		case configs.FieldSubscriptionID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field subscription_id", values[i])
 			} else if value.Valid {
-				_m.Location = value.String
-			}
-		case configs.FieldValue:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field value", values[i])
-			} else if value.Valid {
-				_m.Value = value.String
+				_m.SubscriptionID = int(value.Int64)
 			}
 		case configs.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
+			}
+		case configs.FieldLocation:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field location", values[i])
+			} else if value.Valid {
+				_m.Location = value.String
 			}
 		case configs.FieldRouteType:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -142,6 +136,12 @@ func (_m *Configs) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field route_address", values[i])
 			} else if value.Valid {
 				_m.RouteAddress = value.String
+			}
+		case configs.FieldValue:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field value", values[i])
+			} else if value.Valid {
+				_m.Value = value.String
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -156,14 +156,14 @@ func (_m *Configs) GetValue(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QuerySubscription queries the "subscription" edge of the Configs entity.
-func (_m *Configs) QuerySubscription() *SubscriptionsQuery {
-	return NewConfigsClient(_m.config).QuerySubscription(_m)
-}
-
 // QueryDevice queries the "device" edge of the Configs entity.
 func (_m *Configs) QueryDevice() *DevicesQuery {
 	return NewConfigsClient(_m.config).QueryDevice(_m)
+}
+
+// QuerySubscription queries the "subscription" edge of the Configs entity.
+func (_m *Configs) QuerySubscription() *SubscriptionsQuery {
+	return NewConfigsClient(_m.config).QuerySubscription(_m)
 }
 
 // Update returns a builder for updating this Configs.
@@ -189,26 +189,26 @@ func (_m *Configs) String() string {
 	var builder strings.Builder
 	builder.WriteString("Configs(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("subscription_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SubscriptionID))
-	builder.WriteString(", ")
 	builder.WriteString("device_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DeviceID))
 	builder.WriteString(", ")
-	builder.WriteString("location=")
-	builder.WriteString(_m.Location)
-	builder.WriteString(", ")
-	builder.WriteString("value=")
-	builder.WriteString(_m.Value)
+	builder.WriteString("subscription_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SubscriptionID))
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
+	builder.WriteString(", ")
+	builder.WriteString("location=")
+	builder.WriteString(_m.Location)
 	builder.WriteString(", ")
 	builder.WriteString("route_type=")
 	builder.WriteString(_m.RouteType)
 	builder.WriteString(", ")
 	builder.WriteString("route_address=")
 	builder.WriteString(_m.RouteAddress)
+	builder.WriteString(", ")
+	builder.WriteString("value=")
+	builder.WriteString(_m.Value)
 	builder.WriteByte(')')
 	return builder.String()
 }

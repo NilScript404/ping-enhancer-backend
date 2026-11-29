@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"Enhancer_Api/ent/configs"
 	"Enhancer_Api/ent/devices"
 	"Enhancer_Api/ent/schema"
 	"Enhancer_Api/ent/subscriptions"
@@ -14,30 +15,58 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	configsFields := schema.Configs{}.Fields()
+	_ = configsFields
+	// configsDescRouteType is the schema descriptor for route_type field.
+	configsDescRouteType := configsFields[4].Descriptor()
+	// configs.DefaultRouteType holds the default value on creation for the route_type field.
+	configs.DefaultRouteType = configsDescRouteType.Default.(string)
 	devicesFields := schema.Devices{}.Fields()
 	_ = devicesFields
 	// devicesDescBytesTotal is the schema descriptor for bytes_total field.
-	devicesDescBytesTotal := devicesFields[2].Descriptor()
+	devicesDescBytesTotal := devicesFields[3].Descriptor()
 	// devices.DefaultBytesTotal holds the default value on creation for the bytes_total field.
 	devices.DefaultBytesTotal = devicesDescBytesTotal.Default.(int64)
 	// devicesDescBytesUsed is the schema descriptor for bytes_used field.
-	devicesDescBytesUsed := devicesFields[3].Descriptor()
+	devicesDescBytesUsed := devicesFields[4].Descriptor()
 	// devices.DefaultBytesUsed holds the default value on creation for the bytes_used field.
 	devices.DefaultBytesUsed = devicesDescBytesUsed.Default.(int64)
 	subscriptionsFields := schema.Subscriptions{}.Fields()
 	_ = subscriptionsFields
+	// subscriptionsDescIsActive is the schema descriptor for is_active field.
+	subscriptionsDescIsActive := subscriptionsFields[1].Descriptor()
+	// subscriptions.DefaultIsActive holds the default value on creation for the is_active field.
+	subscriptions.DefaultIsActive = subscriptionsDescIsActive.Default.(bool)
+	// subscriptionsDescPrice is the schema descriptor for price field.
+	subscriptionsDescPrice := subscriptionsFields[3].Descriptor()
+	// subscriptions.DefaultPrice holds the default value on creation for the price field.
+	subscriptions.DefaultPrice = subscriptionsDescPrice.Default.(int)
 	// subscriptionsDescBytesTotal is the schema descriptor for bytes_total field.
-	subscriptionsDescBytesTotal := subscriptionsFields[4].Descriptor()
+	subscriptionsDescBytesTotal := subscriptionsFields[5].Descriptor()
 	// subscriptions.DefaultBytesTotal holds the default value on creation for the bytes_total field.
 	subscriptions.DefaultBytesTotal = subscriptionsDescBytesTotal.Default.(int64)
 	// subscriptionsDescBytesUsed is the schema descriptor for bytes_used field.
-	subscriptionsDescBytesUsed := subscriptionsFields[5].Descriptor()
+	subscriptionsDescBytesUsed := subscriptionsFields[6].Descriptor()
 	// subscriptions.DefaultBytesUsed holds the default value on creation for the bytes_used field.
 	subscriptions.DefaultBytesUsed = subscriptionsDescBytesUsed.Default.(int64)
+	// subscriptionsDescStartDate is the schema descriptor for start_date field.
+	subscriptionsDescStartDate := subscriptionsFields[7].Descriptor()
+	// subscriptions.DefaultStartDate holds the default value on creation for the start_date field.
+	subscriptions.DefaultStartDate = subscriptionsDescStartDate.Default.(func() time.Time)
+	// subscriptionsDescPurchaseDate is the schema descriptor for purchase_date field.
+	subscriptionsDescPurchaseDate := subscriptionsFields[9].Descriptor()
+	// subscriptions.DefaultPurchaseDate holds the default value on creation for the purchase_date field.
+	subscriptions.DefaultPurchaseDate = subscriptionsDescPurchaseDate.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescCreatedAt is the schema descriptor for created_at field.
 	userDescCreatedAt := userFields[4].Descriptor()
 	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
-	user.DefaultCreatedAt = userDescCreatedAt.Default.(time.Time)
+	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
+	// userDescUpdatedAt is the schema descriptor for updated_at field.
+	userDescUpdatedAt := userFields[5].Descriptor()
+	// user.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
+	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	user.UpdateDefaultUpdatedAt = userDescUpdatedAt.UpdateDefault.(func() time.Time)
 }

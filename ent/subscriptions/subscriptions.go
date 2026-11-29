@@ -3,6 +3,8 @@
 package subscriptions
 
 import (
+	"time"
+
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 )
@@ -20,6 +22,8 @@ const (
 	FieldTier = "tier"
 	// FieldPrice holds the string denoting the price field in the database.
 	FieldPrice = "price"
+	// FieldPanelUsername holds the string denoting the panel_username field in the database.
+	FieldPanelUsername = "panel_username"
 	// FieldBytesTotal holds the string denoting the bytes_total field in the database.
 	FieldBytesTotal = "bytes_total"
 	// FieldBytesUsed holds the string denoting the bytes_used field in the database.
@@ -59,6 +63,7 @@ var Columns = []string{
 	FieldIsActive,
 	FieldTier,
 	FieldPrice,
+	FieldPanelUsername,
 	FieldBytesTotal,
 	FieldBytesUsed,
 	FieldStartDate,
@@ -77,10 +82,18 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// DefaultIsActive holds the default value on creation for the "is_active" field.
+	DefaultIsActive bool
+	// DefaultPrice holds the default value on creation for the "price" field.
+	DefaultPrice int
 	// DefaultBytesTotal holds the default value on creation for the "bytes_total" field.
 	DefaultBytesTotal int64
 	// DefaultBytesUsed holds the default value on creation for the "bytes_used" field.
 	DefaultBytesUsed int64
+	// DefaultStartDate holds the default value on creation for the "start_date" field.
+	DefaultStartDate func() time.Time
+	// DefaultPurchaseDate holds the default value on creation for the "purchase_date" field.
+	DefaultPurchaseDate func() time.Time
 )
 
 // OrderOption defines the ordering options for the Subscriptions queries.
@@ -109,6 +122,11 @@ func ByTier(opts ...sql.OrderTermOption) OrderOption {
 // ByPrice orders the results by the price field.
 func ByPrice(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPrice, opts...).ToFunc()
+}
+
+// ByPanelUsername orders the results by the panel_username field.
+func ByPanelUsername(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPanelUsername, opts...).ToFunc()
 }
 
 // ByBytesTotal orders the results by the bytes_total field.

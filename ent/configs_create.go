@@ -21,6 +21,20 @@ type ConfigsCreate struct {
 	hooks    []Hook
 }
 
+// SetDeviceID sets the "device_id" field.
+func (_c *ConfigsCreate) SetDeviceID(v int) *ConfigsCreate {
+	_c.mutation.SetDeviceID(v)
+	return _c
+}
+
+// SetNillableDeviceID sets the "device_id" field if the given value is not nil.
+func (_c *ConfigsCreate) SetNillableDeviceID(v *int) *ConfigsCreate {
+	if v != nil {
+		_c.SetDeviceID(*v)
+	}
+	return _c
+}
+
 // SetSubscriptionID sets the "subscription_id" field.
 func (_c *ConfigsCreate) SetSubscriptionID(v int) *ConfigsCreate {
 	_c.mutation.SetSubscriptionID(v)
@@ -35,9 +49,9 @@ func (_c *ConfigsCreate) SetNillableSubscriptionID(v *int) *ConfigsCreate {
 	return _c
 }
 
-// SetDeviceID sets the "device_id" field.
-func (_c *ConfigsCreate) SetDeviceID(v int) *ConfigsCreate {
-	_c.mutation.SetDeviceID(v)
+// SetName sets the "name" field.
+func (_c *ConfigsCreate) SetName(v string) *ConfigsCreate {
+	_c.mutation.SetName(v)
 	return _c
 }
 
@@ -47,21 +61,17 @@ func (_c *ConfigsCreate) SetLocation(v string) *ConfigsCreate {
 	return _c
 }
 
-// SetValue sets the "value" field.
-func (_c *ConfigsCreate) SetValue(v string) *ConfigsCreate {
-	_c.mutation.SetValue(v)
-	return _c
-}
-
-// SetName sets the "name" field.
-func (_c *ConfigsCreate) SetName(v string) *ConfigsCreate {
-	_c.mutation.SetName(v)
-	return _c
-}
-
 // SetRouteType sets the "route_type" field.
 func (_c *ConfigsCreate) SetRouteType(v string) *ConfigsCreate {
 	_c.mutation.SetRouteType(v)
+	return _c
+}
+
+// SetNillableRouteType sets the "route_type" field if the given value is not nil.
+func (_c *ConfigsCreate) SetNillableRouteType(v *string) *ConfigsCreate {
+	if v != nil {
+		_c.SetRouteType(*v)
+	}
 	return _c
 }
 
@@ -71,14 +81,20 @@ func (_c *ConfigsCreate) SetRouteAddress(v string) *ConfigsCreate {
 	return _c
 }
 
-// SetSubscription sets the "subscription" edge to the Subscriptions entity.
-func (_c *ConfigsCreate) SetSubscription(v *Subscriptions) *ConfigsCreate {
-	return _c.SetSubscriptionID(v.ID)
+// SetValue sets the "value" field.
+func (_c *ConfigsCreate) SetValue(v string) *ConfigsCreate {
+	_c.mutation.SetValue(v)
+	return _c
 }
 
 // SetDevice sets the "device" edge to the Devices entity.
 func (_c *ConfigsCreate) SetDevice(v *Devices) *ConfigsCreate {
 	return _c.SetDeviceID(v.ID)
+}
+
+// SetSubscription sets the "subscription" edge to the Subscriptions entity.
+func (_c *ConfigsCreate) SetSubscription(v *Subscriptions) *ConfigsCreate {
+	return _c.SetSubscriptionID(v.ID)
 }
 
 // Mutation returns the ConfigsMutation object of the builder.
@@ -88,6 +104,7 @@ func (_c *ConfigsCreate) Mutation() *ConfigsMutation {
 
 // Save creates the Configs in the database.
 func (_c *ConfigsCreate) Save(ctx context.Context) (*Configs, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -113,19 +130,21 @@ func (_c *ConfigsCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *ConfigsCreate) defaults() {
+	if _, ok := _c.mutation.RouteType(); !ok {
+		v := configs.DefaultRouteType
+		_c.mutation.SetRouteType(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *ConfigsCreate) check() error {
-	if _, ok := _c.mutation.DeviceID(); !ok {
-		return &ValidationError{Name: "device_id", err: errors.New(`ent: missing required field "Configs.device_id"`)}
+	if _, ok := _c.mutation.Name(); !ok {
+		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Configs.name"`)}
 	}
 	if _, ok := _c.mutation.Location(); !ok {
 		return &ValidationError{Name: "location", err: errors.New(`ent: missing required field "Configs.location"`)}
-	}
-	if _, ok := _c.mutation.Value(); !ok {
-		return &ValidationError{Name: "value", err: errors.New(`ent: missing required field "Configs.value"`)}
-	}
-	if _, ok := _c.mutation.Name(); !ok {
-		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Configs.name"`)}
 	}
 	if _, ok := _c.mutation.RouteType(); !ok {
 		return &ValidationError{Name: "route_type", err: errors.New(`ent: missing required field "Configs.route_type"`)}
@@ -133,8 +152,8 @@ func (_c *ConfigsCreate) check() error {
 	if _, ok := _c.mutation.RouteAddress(); !ok {
 		return &ValidationError{Name: "route_address", err: errors.New(`ent: missing required field "Configs.route_address"`)}
 	}
-	if len(_c.mutation.DeviceIDs()) == 0 {
-		return &ValidationError{Name: "device", err: errors.New(`ent: missing required edge "Configs.device"`)}
+	if _, ok := _c.mutation.Value(); !ok {
+		return &ValidationError{Name: "value", err: errors.New(`ent: missing required field "Configs.value"`)}
 	}
 	return nil
 }
@@ -162,17 +181,13 @@ func (_c *ConfigsCreate) createSpec() (*Configs, *sqlgraph.CreateSpec) {
 		_node = &Configs{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(configs.Table, sqlgraph.NewFieldSpec(configs.FieldID, field.TypeInt))
 	)
-	if value, ok := _c.mutation.Location(); ok {
-		_spec.SetField(configs.FieldLocation, field.TypeString, value)
-		_node.Location = value
-	}
-	if value, ok := _c.mutation.Value(); ok {
-		_spec.SetField(configs.FieldValue, field.TypeString, value)
-		_node.Value = value
-	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(configs.FieldName, field.TypeString, value)
 		_node.Name = value
+	}
+	if value, ok := _c.mutation.Location(); ok {
+		_spec.SetField(configs.FieldLocation, field.TypeString, value)
+		_node.Location = value
 	}
 	if value, ok := _c.mutation.RouteType(); ok {
 		_spec.SetField(configs.FieldRouteType, field.TypeString, value)
@@ -182,22 +197,9 @@ func (_c *ConfigsCreate) createSpec() (*Configs, *sqlgraph.CreateSpec) {
 		_spec.SetField(configs.FieldRouteAddress, field.TypeString, value)
 		_node.RouteAddress = value
 	}
-	if nodes := _c.mutation.SubscriptionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   configs.SubscriptionTable,
-			Columns: []string{configs.SubscriptionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.SubscriptionID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
+	if value, ok := _c.mutation.Value(); ok {
+		_spec.SetField(configs.FieldValue, field.TypeString, value)
+		_node.Value = value
 	}
 	if nodes := _c.mutation.DeviceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -214,6 +216,23 @@ func (_c *ConfigsCreate) createSpec() (*Configs, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.DeviceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SubscriptionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   configs.SubscriptionTable,
+			Columns: []string{configs.SubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscriptions.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.SubscriptionID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -237,6 +256,7 @@ func (_c *ConfigsCreateBulk) Save(ctx context.Context) ([]*Configs, error) {
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*ConfigsMutation)
 				if !ok {

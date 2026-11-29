@@ -41,6 +41,20 @@ func (_c *DevicesCreate) SetHwid(v string) *DevicesCreate {
 	return _c
 }
 
+// SetPanelUsername sets the "panel_username" field.
+func (_c *DevicesCreate) SetPanelUsername(v string) *DevicesCreate {
+	_c.mutation.SetPanelUsername(v)
+	return _c
+}
+
+// SetNillablePanelUsername sets the "panel_username" field if the given value is not nil.
+func (_c *DevicesCreate) SetNillablePanelUsername(v *string) *DevicesCreate {
+	if v != nil {
+		_c.SetPanelUsername(*v)
+	}
+	return _c
+}
+
 // SetBytesTotal sets the "bytes_total" field.
 func (_c *DevicesCreate) SetBytesTotal(v int64) *DevicesCreate {
 	_c.mutation.SetBytesTotal(v)
@@ -174,6 +188,10 @@ func (_c *DevicesCreate) createSpec() (*Devices, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Hwid(); ok {
 		_spec.SetField(devices.FieldHwid, field.TypeString, value)
 		_node.Hwid = value
+	}
+	if value, ok := _c.mutation.PanelUsername(); ok {
+		_spec.SetField(devices.FieldPanelUsername, field.TypeString, value)
+		_node.PanelUsername = value
 	}
 	if value, ok := _c.mutation.BytesTotal(); ok {
 		_spec.SetField(devices.FieldBytesTotal, field.TypeInt64, value)

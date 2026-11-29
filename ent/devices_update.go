@@ -63,6 +63,26 @@ func (_u *DevicesUpdate) SetNillableHwid(v *string) *DevicesUpdate {
 	return _u
 }
 
+// SetPanelUsername sets the "panel_username" field.
+func (_u *DevicesUpdate) SetPanelUsername(v string) *DevicesUpdate {
+	_u.mutation.SetPanelUsername(v)
+	return _u
+}
+
+// SetNillablePanelUsername sets the "panel_username" field if the given value is not nil.
+func (_u *DevicesUpdate) SetNillablePanelUsername(v *string) *DevicesUpdate {
+	if v != nil {
+		_u.SetPanelUsername(*v)
+	}
+	return _u
+}
+
+// ClearPanelUsername clears the value of the "panel_username" field.
+func (_u *DevicesUpdate) ClearPanelUsername() *DevicesUpdate {
+	_u.mutation.ClearPanelUsername()
+	return _u
+}
+
 // SetBytesTotal sets the "bytes_total" field.
 func (_u *DevicesUpdate) SetBytesTotal(v int64) *DevicesUpdate {
 	_u.mutation.ResetBytesTotal()
@@ -195,6 +215,12 @@ func (_u *DevicesUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Hwid(); ok {
 		_spec.SetField(devices.FieldHwid, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PanelUsername(); ok {
+		_spec.SetField(devices.FieldPanelUsername, field.TypeString, value)
+	}
+	if _u.mutation.PanelUsernameCleared() {
+		_spec.ClearField(devices.FieldPanelUsername, field.TypeString)
 	}
 	if value, ok := _u.mutation.BytesTotal(); ok {
 		_spec.SetField(devices.FieldBytesTotal, field.TypeInt64, value)
@@ -333,6 +359,26 @@ func (_u *DevicesUpdateOne) SetNillableHwid(v *string) *DevicesUpdateOne {
 	if v != nil {
 		_u.SetHwid(*v)
 	}
+	return _u
+}
+
+// SetPanelUsername sets the "panel_username" field.
+func (_u *DevicesUpdateOne) SetPanelUsername(v string) *DevicesUpdateOne {
+	_u.mutation.SetPanelUsername(v)
+	return _u
+}
+
+// SetNillablePanelUsername sets the "panel_username" field if the given value is not nil.
+func (_u *DevicesUpdateOne) SetNillablePanelUsername(v *string) *DevicesUpdateOne {
+	if v != nil {
+		_u.SetPanelUsername(*v)
+	}
+	return _u
+}
+
+// ClearPanelUsername clears the value of the "panel_username" field.
+func (_u *DevicesUpdateOne) ClearPanelUsername() *DevicesUpdateOne {
+	_u.mutation.ClearPanelUsername()
 	return _u
 }
 
@@ -498,6 +544,12 @@ func (_u *DevicesUpdateOne) sqlSave(ctx context.Context) (_node *Devices, err er
 	}
 	if value, ok := _u.mutation.Hwid(); ok {
 		_spec.SetField(devices.FieldHwid, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PanelUsername(); ok {
+		_spec.SetField(devices.FieldPanelUsername, field.TypeString, value)
+	}
+	if _u.mutation.PanelUsernameCleared() {
+		_spec.ClearField(devices.FieldPanelUsername, field.TypeString)
 	}
 	if value, ok := _u.mutation.BytesTotal(); ok {
 		_spec.SetField(devices.FieldBytesTotal, field.TypeInt64, value)

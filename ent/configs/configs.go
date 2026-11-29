@@ -12,33 +12,26 @@ const (
 	Label = "configs"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldSubscriptionID holds the string denoting the subscription_id field in the database.
-	FieldSubscriptionID = "subscription_id"
 	// FieldDeviceID holds the string denoting the device_id field in the database.
 	FieldDeviceID = "device_id"
-	// FieldLocation holds the string denoting the location field in the database.
-	FieldLocation = "location"
-	// FieldValue holds the string denoting the value field in the database.
-	FieldValue = "value"
+	// FieldSubscriptionID holds the string denoting the subscription_id field in the database.
+	FieldSubscriptionID = "subscription_id"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
+	// FieldLocation holds the string denoting the location field in the database.
+	FieldLocation = "location"
 	// FieldRouteType holds the string denoting the route_type field in the database.
 	FieldRouteType = "route_type"
 	// FieldRouteAddress holds the string denoting the route_address field in the database.
 	FieldRouteAddress = "route_address"
-	// EdgeSubscription holds the string denoting the subscription edge name in mutations.
-	EdgeSubscription = "subscription"
+	// FieldValue holds the string denoting the value field in the database.
+	FieldValue = "value"
 	// EdgeDevice holds the string denoting the device edge name in mutations.
 	EdgeDevice = "device"
+	// EdgeSubscription holds the string denoting the subscription edge name in mutations.
+	EdgeSubscription = "subscription"
 	// Table holds the table name of the configs in the database.
 	Table = "configs"
-	// SubscriptionTable is the table that holds the subscription relation/edge.
-	SubscriptionTable = "configs"
-	// SubscriptionInverseTable is the table name for the Subscriptions entity.
-	// It exists in this package in order to avoid circular dependency with the "subscriptions" package.
-	SubscriptionInverseTable = "subscriptions"
-	// SubscriptionColumn is the table column denoting the subscription relation/edge.
-	SubscriptionColumn = "subscription_id"
 	// DeviceTable is the table that holds the device relation/edge.
 	DeviceTable = "configs"
 	// DeviceInverseTable is the table name for the Devices entity.
@@ -46,18 +39,25 @@ const (
 	DeviceInverseTable = "devices"
 	// DeviceColumn is the table column denoting the device relation/edge.
 	DeviceColumn = "device_id"
+	// SubscriptionTable is the table that holds the subscription relation/edge.
+	SubscriptionTable = "configs"
+	// SubscriptionInverseTable is the table name for the Subscriptions entity.
+	// It exists in this package in order to avoid circular dependency with the "subscriptions" package.
+	SubscriptionInverseTable = "subscriptions"
+	// SubscriptionColumn is the table column denoting the subscription relation/edge.
+	SubscriptionColumn = "subscription_id"
 )
 
 // Columns holds all SQL columns for configs fields.
 var Columns = []string{
 	FieldID,
-	FieldSubscriptionID,
 	FieldDeviceID,
-	FieldLocation,
-	FieldValue,
+	FieldSubscriptionID,
 	FieldName,
+	FieldLocation,
 	FieldRouteType,
 	FieldRouteAddress,
+	FieldValue,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -70,6 +70,11 @@ func ValidColumn(column string) bool {
 	return false
 }
 
+var (
+	// DefaultRouteType holds the default value on creation for the "route_type" field.
+	DefaultRouteType string
+)
+
 // OrderOption defines the ordering options for the Configs queries.
 type OrderOption func(*sql.Selector)
 
@@ -78,29 +83,24 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// BySubscriptionID orders the results by the subscription_id field.
-func BySubscriptionID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSubscriptionID, opts...).ToFunc()
-}
-
 // ByDeviceID orders the results by the device_id field.
 func ByDeviceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeviceID, opts...).ToFunc()
 }
 
-// ByLocation orders the results by the location field.
-func ByLocation(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLocation, opts...).ToFunc()
-}
-
-// ByValue orders the results by the value field.
-func ByValue(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldValue, opts...).ToFunc()
+// BySubscriptionID orders the results by the subscription_id field.
+func BySubscriptionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSubscriptionID, opts...).ToFunc()
 }
 
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
+}
+
+// ByLocation orders the results by the location field.
+func ByLocation(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLocation, opts...).ToFunc()
 }
 
 // ByRouteType orders the results by the route_type field.
@@ -113,11 +113,9 @@ func ByRouteAddress(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRouteAddress, opts...).ToFunc()
 }
 
-// BySubscriptionField orders the results by subscription field.
-func BySubscriptionField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newSubscriptionStep(), sql.OrderByField(field, opts...))
-	}
+// ByValue orders the results by the value field.
+func ByValue(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldValue, opts...).ToFunc()
 }
 
 // ByDeviceField orders the results by device field.
@@ -126,17 +124,24 @@ func ByDeviceField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newDeviceStep(), sql.OrderByField(field, opts...))
 	}
 }
-func newSubscriptionStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(SubscriptionInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, SubscriptionTable, SubscriptionColumn),
-	)
+
+// BySubscriptionField orders the results by subscription field.
+func BySubscriptionField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSubscriptionStep(), sql.OrderByField(field, opts...))
+	}
 }
 func newDeviceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(DeviceInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, DeviceTable, DeviceColumn),
+	)
+}
+func newSubscriptionStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SubscriptionInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, SubscriptionTable, SubscriptionColumn),
 	)
 }

@@ -16,6 +16,8 @@ const (
 	FieldUserID = "user_id"
 	// FieldHwid holds the string denoting the hwid field in the database.
 	FieldHwid = "hwid"
+	// FieldPanelUsername holds the string denoting the panel_username field in the database.
+	FieldPanelUsername = "panel_username"
 	// FieldBytesTotal holds the string denoting the bytes_total field in the database.
 	FieldBytesTotal = "bytes_total"
 	// FieldBytesUsed holds the string denoting the bytes_used field in the database.
@@ -47,6 +49,7 @@ var Columns = []string{
 	FieldID,
 	FieldUserID,
 	FieldHwid,
+	FieldPanelUsername,
 	FieldBytesTotal,
 	FieldBytesUsed,
 }
@@ -84,6 +87,11 @@ func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 // ByHwid orders the results by the hwid field.
 func ByHwid(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHwid, opts...).ToFunc()
+}
+
+// ByPanelUsername orders the results by the panel_username field.
+func ByPanelUsername(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPanelUsername, opts...).ToFunc()
 }
 
 // ByBytesTotal orders the results by the bytes_total field.

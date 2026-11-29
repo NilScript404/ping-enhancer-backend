@@ -15,16 +15,190 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/api/configs": {
-            "get": {
-                "description": "Fetches available server endpoints, user traffic/expiration info, and raw WireGuard configurations",
+        "/api/auth/delete": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Deletes the currently authenticated user's account",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "configs"
+                    "Auth"
                 ],
-                "summary": "Get WireGuard Configurations",
+                "summary": "Delete account",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.MessageDTO"
+                        }
+                    },
+                    "401": {
+                        "description": "MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "description": "Authenticates credentials, binds HWID, rotates session token, and returns user + active configs",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login",
+                "parameters": [
+                    {
+                        "description": "Login credentials",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.LoginDTO"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.LoginResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "INVALID_BODY | MISSING_FIELDS | UNREGISTERED_HWID"
+                    },
+                    "401": {
+                        "description": "INVALID_CREDENTIALS"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Invalidates the current JWT session token server-side and unlinks the user's device",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Logout",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.MessageDTO"
+                        }
+                    },
+                    "401": {
+                        "description": "MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/auth/register": {
+            "post": {
+                "description": "Validates HWID, creates a new user, links the device, and returns a JWT token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Register a new account",
+                "parameters": [
+                    {
+                        "description": "Register payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.RegisterDTO"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/api.AuthResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "INVALID_BODY | MISSING_FIELDS | UNREGISTERED_HWID"
+                    },
+                    "409": {
+                        "description": "EMAIL_EXISTS | DEVICE_ALREADY_LINKED"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/auth/users": {
+            "get": {
+                "description": "Returns all user records",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "List all users",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ent.User"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/configs": {
+            "get": {
+                "description": "Returns WireGuard server configs for the test panel account",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Configs"
+                ],
+                "summary": "Get server configs (dev/test endpoint)",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -34,20 +208,117 @@ const docTemplate = `{
                                 "$ref": "#/definitions/api.ConfigDTO"
                             }
                         }
+                    },
+                    "502": {
+                        "description": "PROVIDER_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/devices/configs": {
+            "get": {
+                "description": "Returns the WireGuard configs bound to the device HWID (500 MB free tier)",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Devices"
+                ],
+                "summary": "Get free device configs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "ANDR-9F4A-882C",
+                        "description": "Device hardware ID",
+                        "name": "X-Device-HWID",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/api.ConfigDTO"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "MISSING_HWID"
+                    },
+                    "404": {
+                        "description": "DEVICE_NOT_FOUND"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    },
+                    "502": {
+                        "description": "PROVIDER_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/devices/register": {
+            "post": {
+                "description": "Idempotently registers a device HWID with 500 MB free quota and provisions its WireGuard configs",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Devices"
+                ],
+                "summary": "Register device (HWID)",
+                "parameters": [
+                    {
+                        "description": "Device HWID",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.DeviceRegisterDTO"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.DeviceResponseDTO"
+                        }
+                    },
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/api.DeviceResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "INVALID_BODY | MISSING_HWID"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    },
+                    "502": {
+                        "description": "PROVIDER_ERROR"
                     }
                 }
             }
         },
         "/api/games": {
             "get": {
-                "description": "Retrieves a list of all supported games and their executable process names",
+                "description": "Returns all games available for per-game split routing",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "games"
+                    "Games"
                 ],
-                "summary": "Get all games",
+                "summary": "List supported games",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -57,11 +328,14 @@ const docTemplate = `{
                                 "$ref": "#/definitions/api.GameDTO"
                             }
                         }
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
                     }
                 }
             },
             "post": {
-                "description": "Adds a new game and its target process name to the database",
+                "description": "Adds a new game and its Android package name",
                 "consumes": [
                     "application/json"
                 ],
@@ -69,13 +343,13 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "games"
+                    "Games"
                 ],
-                "summary": "Create a new game",
+                "summary": "Add a game",
                 "parameters": [
                     {
-                        "description": "Game payload",
-                        "name": "game",
+                        "description": "Game details",
+                        "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
@@ -89,13 +363,19 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/api.GameDTO"
                         }
+                    },
+                    "400": {
+                        "description": "INVALID_BODY | MISSING_FIELDS"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
                     }
                 }
             }
         },
         "/api/games/{name}": {
             "put": {
-                "description": "Updates a game's name or process name by its current name",
+                "description": "Updates a game's name and/or process_name by its current name",
                 "consumes": [
                     "application/json"
                 ],
@@ -103,20 +383,21 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "games"
+                    "Games"
                 ],
-                "summary": "Update an existing game",
+                "summary": "Update a game",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Current Game Name (URL encoded)",
+                        "default": "PUBG Mobile",
+                        "description": "Current game name",
                         "name": "name",
                         "in": "path",
                         "required": true
                     },
                     {
-                        "description": "Updated game fields",
-                        "name": "game",
+                        "description": "Fields to update",
+                        "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
@@ -130,74 +411,304 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/api.GameDTO"
                         }
+                    },
+                    "400": {
+                        "description": "INVALID_PARAM | INVALID_BODY | MISSING_FIELDS"
+                    },
+                    "404": {
+                        "description": "GAME_NOT_FOUND"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
                     }
                 }
             },
             "delete": {
-                "description": "Removes a game from the database by its name",
+                "description": "Deletes a game by its name",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "games"
+                    "Games"
                 ],
                 "summary": "Delete a game",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Game Name (URL encoded)",
+                        "default": "PUBG Mobile",
+                        "description": "Game name",
                         "name": "name",
                         "in": "path",
                         "required": true
                     }
                 ],
                 "responses": {
-                    "204": {
-                        "description": "No Content"
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.MessageDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "INVALID_PARAM"
+                    },
+                    "404": {
+                        "description": "GAME_NOT_FOUND"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/subscriptions/configs": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns WireGuard configs for the authenticated user's active subscription (bytes_total = 0 means unlimited)",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Subscriptions"
+                ],
+                "summary": "Get active subscription configs",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/api.ConfigDTO"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED"
+                    },
+                    "404": {
+                        "description": "NO_ACTIVE_SUBSCRIPTION"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    },
+                    "502": {
+                        "description": "PROVIDER_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/subscriptions/history": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns all subscriptions purchased by the authenticated user",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Subscriptions"
+                ],
+                "summary": "Get subscription history",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/api.SubscriptionResponseDTO"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    }
+                }
+            }
+        },
+        "/api/subscriptions/plans": {
+            "get": {
+                "description": "Returns the 3 fixed unlimited-bandwidth subscription plans",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Subscriptions"
+                ],
+                "summary": "List available subscription plans",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/api.PlanDTO"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/subscriptions/register": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Purchases one of the 3 allowed plans (Pulse, Vortex, Apex) for the authenticated user and provisions WireGuard configs",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Subscriptions"
+                ],
+                "summary": "Register a subscription",
+                "parameters": [
+                    {
+                        "description": "Plan tier name (Pulse, Vortex, or Apex)",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.SubscriptionRegisterDTO"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/api.SubscriptionResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "INVALID_BODY | INVALID_TIER"
+                    },
+                    "401": {
+                        "description": "MISSING_TOKEN | INVALID_TOKEN | SESSION_EXPIRED"
+                    },
+                    "500": {
+                        "description": "INTERNAL_ERROR"
+                    },
+                    "502": {
+                        "description": "PROVIDER_ERROR"
                     }
                 }
             }
         }
     },
     "definitions": {
-        "api.ConfigDTO": {
+        "api.AuthResponseDTO": {
             "type": "object",
             "properties": {
-                "bytes_total": {
-                    "type": "integer",
-                    "example": 53687091200
-                },
-                "bytes_used": {
-                    "type": "integer",
-                    "example": 1073741824
+                "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "hamid@example.com"
                 },
                 "id": {
                     "type": "integer",
                     "example": 1
                 },
+                "name": {
+                    "type": "string",
+                    "example": "hamid"
+                },
+                "session_token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJlbWFpbCI6ImhhbWlkQGV4YW1wbGUuY29tIiwiZXhwIjoxNzk2MTI4MDAwfQ.signature"
+                }
+            }
+        },
+        "api.ConfigDTO": {
+            "type": "object",
+            "properties": {
+                "bytes_total": {
+                    "type": "integer",
+                    "example": 524288000
+                },
+                "bytes_used": {
+                    "type": "integer",
+                    "example": 104857600
+                },
+                "id": {
+                    "type": "integer",
+                    "example": 2
+                },
                 "location": {
                     "type": "string",
-                    "example": "DE"
+                    "example": "TR"
                 },
                 "name": {
                     "type": "string",
-                    "example": "Germany 01"
+                    "example": "Turkey 01"
                 },
                 "remaining_days": {
                     "type": "integer",
-                    "example": 14
+                    "example": 30
                 },
                 "route_address": {
                     "type": "string",
-                    "example": "DE.DOMAIN.IR"
+                    "example": "wiretrk.asan-ps.ir"
                 },
                 "route_type": {
                     "type": "string",
+                    "enum": [
+                        "relay",
+                        "direct"
+                    ],
                     "example": "relay"
                 },
                 "value": {
                     "type": "string",
-                    "example": "[Interface]\nPrivateKey = ..."
+                    "example": "[Interface]\nPrivateKey = +IsWXszXuXFVy+Cbp3c9OQYWwMmb1BlBpZpv6/rWVmc=\nAddress = 10.66.2.155/32\nDNS = 8.8.8.8\nMTU = 1300\n\n[Peer]\nPublicKey = uznTDJ/dvA05a/Ybx7MRUsaFHCBEddicMBn5kY/wcRg=\nEndpoint = wiretrk.asan-ps.ir:51821\nAllowedIPs = 0.0.0.0/0\nPersistentKeepalive = 11\n"
+                }
+            }
+        },
+        "api.DeviceRegisterDTO": {
+            "type": "object",
+            "properties": {
+                "hwid": {
+                    "type": "string",
+                    "example": "ANDR-9F4A-882C"
+                }
+            }
+        },
+        "api.DeviceResponseDTO": {
+            "type": "object",
+            "properties": {
+                "bytes_total": {
+                    "type": "integer",
+                    "example": 524288000
+                },
+                "bytes_used": {
+                    "type": "integer",
+                    "example": 52428800
+                },
+                "hwid": {
+                    "type": "string",
+                    "example": "ANDR-9F4A-882C"
+                },
+                "id": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "is_linked": {
+                    "type": "boolean",
+                    "example": false
                 }
             }
         },
@@ -206,25 +717,471 @@ const docTemplate = `{
             "properties": {
                 "name": {
                     "type": "string",
-                    "example": "Apex Legends"
+                    "example": "PUBG Mobile"
                 },
                 "process_name": {
                     "type": "string",
-                    "example": "r5apex.exe"
+                    "example": "com.tencent.ig"
                 }
             }
+        },
+        "api.LoginDTO": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "hamid@example.com"
+                },
+                "hwid": {
+                    "type": "string",
+                    "example": "ANDR-9F4A-882C"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "StrongPass123!"
+                }
+            }
+        },
+        "api.LoginResponseDTO": {
+            "type": "object",
+            "properties": {
+                "configs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.ConfigDTO"
+                    }
+                },
+                "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "hamid@example.com"
+                },
+                "has_active_subscription": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "id": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "name": {
+                    "type": "string",
+                    "example": "hamid"
+                },
+                "session_token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJlbWFpbCI6ImhhbWlkQGV4YW1wbGUuY29tIiwiZXhwIjoxNzk2MTI4MDAwfQ.signature"
+                }
+            }
+        },
+        "api.MessageDTO": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string",
+                    "example": "Operation completed successfully."
+                }
+            }
+        },
+        "api.PlanDTO": {
+            "type": "object",
+            "properties": {
+                "discount_percent": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "duration_days": {
+                    "type": "integer",
+                    "example": 90
+                },
+                "months": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "price_cents": {
+                    "type": "integer",
+                    "example": 1199
+                },
+                "price_usd": {
+                    "type": "number",
+                    "example": 11.99
+                },
+                "tier": {
+                    "type": "string",
+                    "enum": [
+                        "Pulse",
+                        "Vortex",
+                        "Apex"
+                    ],
+                    "example": "Vortex"
+                }
+            }
+        },
+        "api.RegisterDTO": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "hamid@example.com"
+                },
+                "hwid": {
+                    "type": "string",
+                    "example": "ANDR-9F4A-882C"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "hamid"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "StrongPass123!"
+                }
+            }
+        },
+        "api.SubscriptionRegisterDTO": {
+            "type": "object",
+            "properties": {
+                "tier": {
+                    "type": "string",
+                    "enum": [
+                        "Pulse",
+                        "Vortex",
+                        "Apex"
+                    ],
+                    "example": "Vortex"
+                }
+            }
+        },
+        "api.SubscriptionResponseDTO": {
+            "type": "object",
+            "properties": {
+                "bytes_total": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "bytes_used": {
+                    "type": "integer",
+                    "example": 104857600
+                },
+                "end_date": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2027-02-27T16:00:00Z"
+                },
+                "id": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "price": {
+                    "type": "integer",
+                    "example": 1199
+                },
+                "purchase_date": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-11-29T16:00:00Z"
+                },
+                "remaining_days": {
+                    "type": "integer",
+                    "example": 90
+                },
+                "start_date": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-11-29T16:00:00Z"
+                },
+                "tier": {
+                    "type": "string",
+                    "enum": [
+                        "Pulse",
+                        "Vortex",
+                        "Apex"
+                    ],
+                    "example": "Vortex"
+                }
+            }
+        },
+        "ent.Configs": {
+            "type": "object",
+            "properties": {
+                "device_id": {
+                    "description": "DeviceID holds the value of the \"device_id\" field.",
+                    "type": "integer"
+                },
+                "edges": {
+                    "description": "Edges holds the relations/edges for other nodes in the graph.\nThe values are being populated by the ConfigsQuery when eager-loading is set.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.ConfigsEdges"
+                        }
+                    ]
+                },
+                "id": {
+                    "description": "ID of the ent.",
+                    "type": "integer"
+                },
+                "location": {
+                    "description": "Location holds the value of the \"location\" field.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name holds the value of the \"name\" field.",
+                    "type": "string"
+                },
+                "route_address": {
+                    "description": "RouteAddress holds the value of the \"route_address\" field.",
+                    "type": "string"
+                },
+                "route_type": {
+                    "description": "RouteType holds the value of the \"route_type\" field.",
+                    "type": "string"
+                },
+                "subscription_id": {
+                    "description": "SubscriptionID holds the value of the \"subscription_id\" field.",
+                    "type": "integer"
+                },
+                "value": {
+                    "description": "Value holds the value of the \"value\" field.",
+                    "type": "string"
+                }
+            }
+        },
+        "ent.ConfigsEdges": {
+            "type": "object",
+            "properties": {
+                "device": {
+                    "description": "Device holds the value of the device edge.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.Devices"
+                        }
+                    ]
+                },
+                "subscription": {
+                    "description": "Subscription holds the value of the subscription edge.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.Subscriptions"
+                        }
+                    ]
+                }
+            }
+        },
+        "ent.Devices": {
+            "type": "object",
+            "properties": {
+                "bytes_total": {
+                    "description": "BytesTotal holds the value of the \"bytes_total\" field.",
+                    "type": "integer"
+                },
+                "bytes_used": {
+                    "description": "BytesUsed holds the value of the \"bytes_used\" field.",
+                    "type": "integer"
+                },
+                "edges": {
+                    "description": "Edges holds the relations/edges for other nodes in the graph.\nThe values are being populated by the DevicesQuery when eager-loading is set.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.DevicesEdges"
+                        }
+                    ]
+                },
+                "hwid": {
+                    "description": "Hwid holds the value of the \"hwid\" field.",
+                    "type": "string"
+                },
+                "id": {
+                    "description": "ID of the ent.",
+                    "type": "integer"
+                },
+                "panel_username": {
+                    "description": "PanelUsername holds the value of the \"panel_username\" field.",
+                    "type": "string"
+                },
+                "user_id": {
+                    "description": "UserID holds the value of the \"user_id\" field.",
+                    "type": "integer"
+                }
+            }
+        },
+        "ent.DevicesEdges": {
+            "type": "object",
+            "properties": {
+                "configs": {
+                    "description": "Configs holds the value of the configs edge.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ent.Configs"
+                    }
+                },
+                "user": {
+                    "description": "User holds the value of the user edge.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.User"
+                        }
+                    ]
+                }
+            }
+        },
+        "ent.Subscriptions": {
+            "type": "object",
+            "properties": {
+                "bytes_total": {
+                    "description": "BytesTotal holds the value of the \"bytes_total\" field.",
+                    "type": "integer"
+                },
+                "bytes_used": {
+                    "description": "BytesUsed holds the value of the \"bytes_used\" field.",
+                    "type": "integer"
+                },
+                "edges": {
+                    "description": "Edges holds the relations/edges for other nodes in the graph.\nThe values are being populated by the SubscriptionsQuery when eager-loading is set.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.SubscriptionsEdges"
+                        }
+                    ]
+                },
+                "end_date": {
+                    "description": "EndDate holds the value of the \"end_date\" field.",
+                    "type": "string"
+                },
+                "id": {
+                    "description": "ID of the ent.",
+                    "type": "integer"
+                },
+                "is_active": {
+                    "description": "IsActive holds the value of the \"is_active\" field.",
+                    "type": "boolean"
+                },
+                "panel_username": {
+                    "description": "PanelUsername holds the value of the \"panel_username\" field.",
+                    "type": "string"
+                },
+                "price": {
+                    "description": "Price holds the value of the \"price\" field.",
+                    "type": "integer"
+                },
+                "purchase_date": {
+                    "description": "PurchaseDate holds the value of the \"purchase_date\" field.",
+                    "type": "string"
+                },
+                "start_date": {
+                    "description": "StartDate holds the value of the \"start_date\" field.",
+                    "type": "string"
+                },
+                "tier": {
+                    "description": "Tier holds the value of the \"tier\" field.",
+                    "type": "string"
+                },
+                "user_id": {
+                    "description": "UserID holds the value of the \"user_id\" field.",
+                    "type": "integer"
+                }
+            }
+        },
+        "ent.SubscriptionsEdges": {
+            "type": "object",
+            "properties": {
+                "configs": {
+                    "description": "Configs holds the value of the configs edge.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ent.Configs"
+                    }
+                },
+                "user": {
+                    "description": "User holds the value of the user edge.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.User"
+                        }
+                    ]
+                }
+            }
+        },
+        "ent.User": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "description": "CreatedAt holds the value of the \"created_at\" field.",
+                    "type": "string"
+                },
+                "edges": {
+                    "description": "Edges holds the relations/edges for other nodes in the graph.\nThe values are being populated by the UserQuery when eager-loading is set.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.UserEdges"
+                        }
+                    ]
+                },
+                "email": {
+                    "description": "Email holds the value of the \"email\" field.",
+                    "type": "string"
+                },
+                "id": {
+                    "description": "ID of the ent.",
+                    "type": "integer"
+                },
+                "last_watched_ad_date": {
+                    "description": "LastWatchedAdDate holds the value of the \"last_watched_ad_date\" field.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name holds the value of the \"name\" field.",
+                    "type": "string"
+                },
+                "updated_at": {
+                    "description": "UpdatedAt holds the value of the \"updated_at\" field.",
+                    "type": "string"
+                }
+            }
+        },
+        "ent.UserEdges": {
+            "type": "object",
+            "properties": {
+                "device": {
+                    "description": "Device holds the value of the device edge.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.Devices"
+                        }
+                    ]
+                },
+                "subscription": {
+                    "description": "Subscription holds the value of the subscription edge.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ent.Subscriptions"
+                    }
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
         }
     }
 }`
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "",
-	Host:             "",
+	Version:          "1.0",
+	Host:             "localhost:3000",
 	BasePath:         "",
 	Schemes:          []string{},
-	Title:            "",
-	Description:      "",
+	Title:            "Ping Enhancer API",
+	Description:      "Backend API for Ping Enhancer.\n- **Auth:** Click Authorize and enter `Bearer <session_token>` returned by `/api/auth/login` or `/api/auth/register`.\n- **Free Tier:** Register HWID via `/api/devices/register` (500 MB = `524288000` bytes), fetch configs via `/api/devices/configs` with `X-Device-HWID`.\n- **Paid Tier:** Register one of `Pulse` (30d), `Vortex` (90d), or `Apex` (180d) via `/api/subscriptions/register`. Unlimited bandwidth is represented as `bytes_total: 0`.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

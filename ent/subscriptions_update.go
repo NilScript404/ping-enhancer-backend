@@ -93,6 +93,26 @@ func (_u *SubscriptionsUpdate) AddPrice(v int) *SubscriptionsUpdate {
 	return _u
 }
 
+// SetPanelUsername sets the "panel_username" field.
+func (_u *SubscriptionsUpdate) SetPanelUsername(v string) *SubscriptionsUpdate {
+	_u.mutation.SetPanelUsername(v)
+	return _u
+}
+
+// SetNillablePanelUsername sets the "panel_username" field if the given value is not nil.
+func (_u *SubscriptionsUpdate) SetNillablePanelUsername(v *string) *SubscriptionsUpdate {
+	if v != nil {
+		_u.SetPanelUsername(*v)
+	}
+	return _u
+}
+
+// ClearPanelUsername clears the value of the "panel_username" field.
+func (_u *SubscriptionsUpdate) ClearPanelUsername() *SubscriptionsUpdate {
+	_u.mutation.ClearPanelUsername()
+	return _u
+}
+
 // SetBytesTotal sets the "bytes_total" field.
 func (_u *SubscriptionsUpdate) SetBytesTotal(v int64) *SubscriptionsUpdate {
 	_u.mutation.ResetBytesTotal()
@@ -288,6 +308,12 @@ func (_u *SubscriptionsUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.AddedPrice(); ok {
 		_spec.AddField(subscriptions.FieldPrice, field.TypeInt, value)
 	}
+	if value, ok := _u.mutation.PanelUsername(); ok {
+		_spec.SetField(subscriptions.FieldPanelUsername, field.TypeString, value)
+	}
+	if _u.mutation.PanelUsernameCleared() {
+		_spec.ClearField(subscriptions.FieldPanelUsername, field.TypeString)
+	}
 	if value, ok := _u.mutation.BytesTotal(); ok {
 		_spec.SetField(subscriptions.FieldBytesTotal, field.TypeInt64, value)
 	}
@@ -463,6 +489,26 @@ func (_u *SubscriptionsUpdateOne) SetNillablePrice(v *int) *SubscriptionsUpdateO
 // AddPrice adds value to the "price" field.
 func (_u *SubscriptionsUpdateOne) AddPrice(v int) *SubscriptionsUpdateOne {
 	_u.mutation.AddPrice(v)
+	return _u
+}
+
+// SetPanelUsername sets the "panel_username" field.
+func (_u *SubscriptionsUpdateOne) SetPanelUsername(v string) *SubscriptionsUpdateOne {
+	_u.mutation.SetPanelUsername(v)
+	return _u
+}
+
+// SetNillablePanelUsername sets the "panel_username" field if the given value is not nil.
+func (_u *SubscriptionsUpdateOne) SetNillablePanelUsername(v *string) *SubscriptionsUpdateOne {
+	if v != nil {
+		_u.SetPanelUsername(*v)
+	}
+	return _u
+}
+
+// ClearPanelUsername clears the value of the "panel_username" field.
+func (_u *SubscriptionsUpdateOne) ClearPanelUsername() *SubscriptionsUpdateOne {
+	_u.mutation.ClearPanelUsername()
 	return _u
 }
 
@@ -690,6 +736,12 @@ func (_u *SubscriptionsUpdateOne) sqlSave(ctx context.Context) (_node *Subscript
 	}
 	if value, ok := _u.mutation.AddedPrice(); ok {
 		_spec.AddField(subscriptions.FieldPrice, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.PanelUsername(); ok {
+		_spec.SetField(subscriptions.FieldPanelUsername, field.TypeString, value)
+	}
+	if _u.mutation.PanelUsernameCleared() {
+		_spec.ClearField(subscriptions.FieldPanelUsername, field.TypeString)
 	}
 	if value, ok := _u.mutation.BytesTotal(); ok {
 		_spec.SetField(subscriptions.FieldBytesTotal, field.TypeInt64, value)

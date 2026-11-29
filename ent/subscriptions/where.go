@@ -75,6 +75,11 @@ func Price(v int) predicate.Subscriptions {
 	return predicate.Subscriptions(sql.FieldEQ(FieldPrice, v))
 }
 
+// PanelUsername applies equality check predicate on the "panel_username" field. It's identical to PanelUsernameEQ.
+func PanelUsername(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldEQ(FieldPanelUsername, v))
+}
+
 // BytesTotal applies equality check predicate on the "bytes_total" field. It's identical to BytesTotalEQ.
 func BytesTotal(v int64) predicate.Subscriptions {
 	return predicate.Subscriptions(sql.FieldEQ(FieldBytesTotal, v))
@@ -233,6 +238,81 @@ func PriceLT(v int) predicate.Subscriptions {
 // PriceLTE applies the LTE predicate on the "price" field.
 func PriceLTE(v int) predicate.Subscriptions {
 	return predicate.Subscriptions(sql.FieldLTE(FieldPrice, v))
+}
+
+// PanelUsernameEQ applies the EQ predicate on the "panel_username" field.
+func PanelUsernameEQ(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldEQ(FieldPanelUsername, v))
+}
+
+// PanelUsernameNEQ applies the NEQ predicate on the "panel_username" field.
+func PanelUsernameNEQ(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldNEQ(FieldPanelUsername, v))
+}
+
+// PanelUsernameIn applies the In predicate on the "panel_username" field.
+func PanelUsernameIn(vs ...string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldIn(FieldPanelUsername, vs...))
+}
+
+// PanelUsernameNotIn applies the NotIn predicate on the "panel_username" field.
+func PanelUsernameNotIn(vs ...string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldNotIn(FieldPanelUsername, vs...))
+}
+
+// PanelUsernameGT applies the GT predicate on the "panel_username" field.
+func PanelUsernameGT(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldGT(FieldPanelUsername, v))
+}
+
+// PanelUsernameGTE applies the GTE predicate on the "panel_username" field.
+func PanelUsernameGTE(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldGTE(FieldPanelUsername, v))
+}
+
+// PanelUsernameLT applies the LT predicate on the "panel_username" field.
+func PanelUsernameLT(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldLT(FieldPanelUsername, v))
+}
+
+// PanelUsernameLTE applies the LTE predicate on the "panel_username" field.
+func PanelUsernameLTE(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldLTE(FieldPanelUsername, v))
+}
+
+// PanelUsernameContains applies the Contains predicate on the "panel_username" field.
+func PanelUsernameContains(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldContains(FieldPanelUsername, v))
+}
+
+// PanelUsernameHasPrefix applies the HasPrefix predicate on the "panel_username" field.
+func PanelUsernameHasPrefix(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldHasPrefix(FieldPanelUsername, v))
+}
+
+// PanelUsernameHasSuffix applies the HasSuffix predicate on the "panel_username" field.
+func PanelUsernameHasSuffix(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldHasSuffix(FieldPanelUsername, v))
+}
+
+// PanelUsernameIsNil applies the IsNil predicate on the "panel_username" field.
+func PanelUsernameIsNil() predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldIsNull(FieldPanelUsername))
+}
+
+// PanelUsernameNotNil applies the NotNil predicate on the "panel_username" field.
+func PanelUsernameNotNil() predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldNotNull(FieldPanelUsername))
+}
+
+// PanelUsernameEqualFold applies the EqualFold predicate on the "panel_username" field.
+func PanelUsernameEqualFold(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldEqualFold(FieldPanelUsername, v))
+}
+
+// PanelUsernameContainsFold applies the ContainsFold predicate on the "panel_username" field.
+func PanelUsernameContainsFold(v string) predicate.Subscriptions {
+	return predicate.Subscriptions(sql.FieldContainsFold(FieldPanelUsername, v))
 }
 
 // BytesTotalEQ applies the EQ predicate on the "bytes_total" field.

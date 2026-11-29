@@ -11,12 +11,12 @@ var (
 	// ConfigsColumns holds the columns for the "configs" table.
 	ConfigsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "location", Type: field.TypeString},
-		{Name: "value", Type: field.TypeString},
 		{Name: "name", Type: field.TypeString},
-		{Name: "route_type", Type: field.TypeString},
+		{Name: "location", Type: field.TypeString},
+		{Name: "route_type", Type: field.TypeString, Default: "relay"},
 		{Name: "route_address", Type: field.TypeString},
-		{Name: "device_id", Type: field.TypeInt},
+		{Name: "value", Type: field.TypeString},
+		{Name: "device_id", Type: field.TypeInt, Nullable: true},
 		{Name: "subscription_id", Type: field.TypeInt, Nullable: true},
 	}
 	// ConfigsTable holds the schema information for the "configs" table.
@@ -35,7 +35,7 @@ var (
 				Symbol:     "configs_subscriptions_configs",
 				Columns:    []*schema.Column{ConfigsColumns[7]},
 				RefColumns: []*schema.Column{SubscriptionsColumns[0]},
-				OnDelete:   schema.SetNull,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
@@ -43,7 +43,8 @@ var (
 	DevicesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "hwid", Type: field.TypeString, Unique: true},
-		{Name: "bytes_total", Type: field.TypeInt64, Default: 0},
+		{Name: "panel_username", Type: field.TypeString, Nullable: true},
+		{Name: "bytes_total", Type: field.TypeInt64, Default: 524288000},
 		{Name: "bytes_used", Type: field.TypeInt64, Default: 0},
 		{Name: "user_id", Type: field.TypeInt, Unique: true, Nullable: true},
 	}
@@ -55,7 +56,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "devices_users_device",
-				Columns:    []*schema.Column{DevicesColumns[4]},
+				Columns:    []*schema.Column{DevicesColumns[5]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -76,9 +77,10 @@ var (
 	// SubscriptionsColumns holds the columns for the "subscriptions" table.
 	SubscriptionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "is_active", Type: field.TypeBool},
+		{Name: "is_active", Type: field.TypeBool, Default: true},
 		{Name: "tier", Type: field.TypeString},
-		{Name: "price", Type: field.TypeInt},
+		{Name: "price", Type: field.TypeInt, Default: 0},
+		{Name: "panel_username", Type: field.TypeString, Nullable: true},
 		{Name: "bytes_total", Type: field.TypeInt64, Default: 0},
 		{Name: "bytes_used", Type: field.TypeInt64, Default: 0},
 		{Name: "start_date", Type: field.TypeTime},
@@ -94,7 +96,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "subscriptions_users_subscription",
-				Columns:    []*schema.Column{SubscriptionsColumns[9]},
+				Columns:    []*schema.Column{SubscriptionsColumns[10]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

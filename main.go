@@ -14,6 +14,16 @@ import (
 	_ "github.com/lib/pq"
 )
 
+// @title						Ping Enhancer API
+// @version					1.0
+// @description				Backend API for Ping Enhancer.
+// @description				- **Auth:** Click Authorize and enter `Bearer <session_token>` returned by `/api/auth/login` or `/api/auth/register`.
+// @description				- **Free Tier:** Register HWID via `/api/devices/register` (500 MB = `524288000` bytes), fetch configs via `/api/devices/configs` with `X-Device-HWID`.
+// @description				- **Paid Tier:** Register one of `Pulse` (30d), `Vortex` (90d), or `Apex` (180d) via `/api/subscriptions/register`. Unlimited bandwidth is represented as `bytes_total: 0`.
+// @host						localhost:3000
+// @securityDefinitions.apikey	BearerAuth
+// @in							header
+// @name						Authorization
 func main() {
 	dbConn := os.Getenv("DB_CONN")
 	if dbConn == "" {
@@ -48,6 +58,9 @@ func main() {
 	// Register feature routes
 	api.RegisterGameRoutes(app, client)
 	api.RegisterConfigRoutes(app)
+	api.RegisterLoginRoutes(app, client)
+	api.RegisterDeviceRoutes(app, client)
+	api.RegisterSubscriptionRoutes(app, client)
 
 	log.Fatal(app.Listen(":3000"))
 }

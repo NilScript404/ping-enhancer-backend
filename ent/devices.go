@@ -21,6 +21,8 @@ type Devices struct {
 	UserID int `json:"user_id,omitempty"`
 	// Hwid holds the value of the "hwid" field.
 	Hwid string `json:"hwid,omitempty"`
+	// PanelUsername holds the value of the "panel_username" field.
+	PanelUsername string `json:"panel_username,omitempty"`
 	// BytesTotal holds the value of the "bytes_total" field.
 	BytesTotal int64 `json:"bytes_total,omitempty"`
 	// BytesUsed holds the value of the "bytes_used" field.
@@ -69,7 +71,7 @@ func (*Devices) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case devices.FieldID, devices.FieldUserID, devices.FieldBytesTotal, devices.FieldBytesUsed:
 			values[i] = new(sql.NullInt64)
-		case devices.FieldHwid:
+		case devices.FieldHwid, devices.FieldPanelUsername:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -103,6 +105,12 @@ func (_m *Devices) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field hwid", values[i])
 			} else if value.Valid {
 				_m.Hwid = value.String
+			}
+		case devices.FieldPanelUsername:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field panel_username", values[i])
+			} else if value.Valid {
+				_m.PanelUsername = value.String
 			}
 		case devices.FieldBytesTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -167,6 +175,9 @@ func (_m *Devices) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("hwid=")
 	builder.WriteString(_m.Hwid)
+	builder.WriteString(", ")
+	builder.WriteString("panel_username=")
+	builder.WriteString(_m.PanelUsername)
 	builder.WriteString(", ")
 	builder.WriteString("bytes_total=")
 	builder.WriteString(fmt.Sprintf("%v", _m.BytesTotal))

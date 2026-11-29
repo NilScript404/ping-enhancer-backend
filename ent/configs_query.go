@@ -24,8 +24,8 @@ type ConfigsQuery struct {
 	order            []configs.OrderOption
 	inters           []Interceptor
 	predicates       []predicate.Configs
-	withSubscription *SubscriptionsQuery
 	withDevice       *DevicesQuery
+	withSubscription *SubscriptionsQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -62,28 +62,6 @@ func (_q *ConfigsQuery) Order(o ...configs.OrderOption) *ConfigsQuery {
 	return _q
 }
 
-// QuerySubscription chains the current query on the "subscription" edge.
-func (_q *ConfigsQuery) QuerySubscription() *SubscriptionsQuery {
-	query := (&SubscriptionsClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(configs.Table, configs.FieldID, selector),
-			sqlgraph.To(subscriptions.Table, subscriptions.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, configs.SubscriptionTable, configs.SubscriptionColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryDevice chains the current query on the "device" edge.
 func (_q *ConfigsQuery) QueryDevice() *DevicesQuery {
 	query := (&DevicesClient{config: _q.config}).Query()
@@ -99,6 +77,28 @@ func (_q *ConfigsQuery) QueryDevice() *DevicesQuery {
 			sqlgraph.From(configs.Table, configs.FieldID, selector),
 			sqlgraph.To(devices.Table, devices.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, configs.DeviceTable, configs.DeviceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySubscription chains the current query on the "subscription" edge.
+func (_q *ConfigsQuery) QuerySubscription() *SubscriptionsQuery {
+	query := (&SubscriptionsClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(configs.Table, configs.FieldID, selector),
+			sqlgraph.To(subscriptions.Table, subscriptions.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, configs.SubscriptionTable, configs.SubscriptionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -298,23 +298,12 @@ func (_q *ConfigsQuery) Clone() *ConfigsQuery {
 		order:            append([]configs.OrderOption{}, _q.order...),
 		inters:           append([]Interceptor{}, _q.inters...),
 		predicates:       append([]predicate.Configs{}, _q.predicates...),
-		withSubscription: _q.withSubscription.Clone(),
 		withDevice:       _q.withDevice.Clone(),
+		withSubscription: _q.withSubscription.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
-}
-
-// WithSubscription tells the query-builder to eager-load the nodes that are connected to
-// the "subscription" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *ConfigsQuery) WithSubscription(opts ...func(*SubscriptionsQuery)) *ConfigsQuery {
-	query := (&SubscriptionsClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withSubscription = query
-	return _q
 }
 
 // WithDevice tells the query-builder to eager-load the nodes that are connected to
@@ -328,18 +317,29 @@ func (_q *ConfigsQuery) WithDevice(opts ...func(*DevicesQuery)) *ConfigsQuery {
 	return _q
 }
 
+// WithSubscription tells the query-builder to eager-load the nodes that are connected to
+// the "subscription" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConfigsQuery) WithSubscription(opts ...func(*SubscriptionsQuery)) *ConfigsQuery {
+	query := (&SubscriptionsClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSubscription = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
 // Example:
 //
 //	var v []struct {
-//		SubscriptionID int `json:"subscription_id,omitempty"`
+//		DeviceID int `json:"device_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Configs.Query().
-//		GroupBy(configs.FieldSubscriptionID).
+//		GroupBy(configs.FieldDeviceID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ConfigsQuery) GroupBy(field string, fields ...string) *ConfigsGroupBy {
@@ -357,11 +357,11 @@ func (_q *ConfigsQuery) GroupBy(field string, fields ...string) *ConfigsGroupBy 
 // Example:
 //
 //	var v []struct {
-//		SubscriptionID int `json:"subscription_id,omitempty"`
+//		DeviceID int `json:"device_id,omitempty"`
 //	}
 //
 //	client.Configs.Query().
-//		Select(configs.FieldSubscriptionID).
+//		Select(configs.FieldDeviceID).
 //		Scan(ctx, &v)
 func (_q *ConfigsQuery) Select(fields ...string) *ConfigsSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
@@ -407,8 +407,8 @@ func (_q *ConfigsQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Conf
 		nodes       = []*Configs{}
 		_spec       = _q.querySpec()
 		loadedTypes = [2]bool{
-			_q.withSubscription != nil,
 			_q.withDevice != nil,
+			_q.withSubscription != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -429,50 +429,21 @@ func (_q *ConfigsQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Conf
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withSubscription; query != nil {
-		if err := _q.loadSubscription(ctx, query, nodes, nil,
-			func(n *Configs, e *Subscriptions) { n.Edges.Subscription = e }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withDevice; query != nil {
 		if err := _q.loadDevice(ctx, query, nodes, nil,
 			func(n *Configs, e *Devices) { n.Edges.Device = e }); err != nil {
 			return nil, err
 		}
 	}
+	if query := _q.withSubscription; query != nil {
+		if err := _q.loadSubscription(ctx, query, nodes, nil,
+			func(n *Configs, e *Subscriptions) { n.Edges.Subscription = e }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
 }
 
-func (_q *ConfigsQuery) loadSubscription(ctx context.Context, query *SubscriptionsQuery, nodes []*Configs, init func(*Configs), assign func(*Configs, *Subscriptions)) error {
-	ids := make([]int, 0, len(nodes))
-	nodeids := make(map[int][]*Configs)
-	for i := range nodes {
-		fk := nodes[i].SubscriptionID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(subscriptions.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "subscription_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
 func (_q *ConfigsQuery) loadDevice(ctx context.Context, query *DevicesQuery, nodes []*Configs, init func(*Configs), assign func(*Configs, *Devices)) error {
 	ids := make([]int, 0, len(nodes))
 	nodeids := make(map[int][]*Configs)
@@ -495,6 +466,35 @@ func (_q *ConfigsQuery) loadDevice(ctx context.Context, query *DevicesQuery, nod
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "device_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *ConfigsQuery) loadSubscription(ctx context.Context, query *SubscriptionsQuery, nodes []*Configs, init func(*Configs), assign func(*Configs, *Subscriptions)) error {
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*Configs)
+	for i := range nodes {
+		fk := nodes[i].SubscriptionID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(subscriptions.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "subscription_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -528,11 +528,11 @@ func (_q *ConfigsQuery) querySpec() *sqlgraph.QuerySpec {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
-		if _q.withSubscription != nil {
-			_spec.Node.AddColumnOnce(configs.FieldSubscriptionID)
-		}
 		if _q.withDevice != nil {
 			_spec.Node.AddColumnOnce(configs.FieldDeviceID)
+		}
+		if _q.withSubscription != nil {
+			_spec.Node.AddColumnOnce(configs.FieldSubscriptionID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
